@@ -1,4 +1,5 @@
 import "./style.css";
+import { benchmarkSuites } from "./recorded-benchmarks.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = {
@@ -17,6 +18,12 @@ const ui = {
   runLabel: byId("run-label"),
   cancel: byId("cancel-button"),
   sort: byId("sort-results"),
+  resultsHelp: byId("results-help"),
+  loadBenchmark: byId("load-benchmark"),
+  savedBenchmark: byId("saved-benchmark"),
+  benchmarkPreset: byId("benchmark-preset"),
+  benchmarkMethod: byId("benchmark-method"),
+  benchmarkSource: byId("benchmark-source"),
   original: byId("original-summary"),
   originalName: byId("original-name"),
   originalSize: byId("original-size"),
@@ -38,12 +45,14 @@ const mib = 1024 ** 2;
 let worker = null;
 let methodsReady = false;
 let file = null;
+let benchmark = null;
 let activeRun = null;
 let runNumber = 0;
 let workerWarnings = [];
 const methods = new Map();
 const preferences = new Map();
 const results = new Map();
+const presets = benchmarkSuites.flatMap((suite) => suite.presets);
 
 function node(tag, className, value) {
   const element = document.createElement(tag);
@@ -93,10 +102,10 @@ function settings() {
 
 function requirement(method, input) {
   if (method.requiresGeometry && (input.issue || input.width === null || input.height === null)) {
-    return "Add raw YUV420P frame settings to enable.";
+    return "Needs raw YUV420p with frame count, width, and height.";
   }
   if (method.requiresFrames && (input.issue || input.frameCount === null)) {
-    return "Add a valid frame count to enable.";
+    return "Needs a valid frame count.";
   }
   return "";
 }
@@ -111,6 +120,7 @@ function syncControls() {
 
   ui.drop.disabled = locked;
   ui.file.disabled = locked;
+  ui.loadBenchmark.disabled = locked;
   for (const field of fields) {
     field.disabled = locked;
     field.setAttribute("aria-invalid", String(input.issue?.field === field));
@@ -122,7 +132,7 @@ function syncControls() {
     checkbox.disabled = locked || !methodsReady || Boolean(reason);
     checkbox.checked = !reason && (preferences.get(definition.id) ?? true);
     const description = definition.description?.replace(/\s+No frame or image structure required\.$/, "");
-    detail.textContent = description && reason ? `${description.replace(/\.$/, "")}. ${reason}` : description || reason;
+    detail.textContent = reason || description;
     detail.hidden = !detail.textContent;
     if (!reason) {
       anyApplicable = true;
@@ -166,7 +176,7 @@ function resetResults() {
   results.clear();
   ui.errors.replaceChildren();
   ui.errors.hidden = true;
-  for (const warning of workerWarnings) addError(warning);
+  if (!benchmark) for (const warning of workerWarnings) addError(warning);
   setMessage(ui.context, "");
   setMessage(ui.status, "");
   ui.emptyTitle.textContent = "No results yet";
@@ -174,16 +184,42 @@ function resetResults() {
   renderResults();
 }
 
+function setOriginal(name, size) {
+  ui.originalName.textContent = name;
+  ui.originalName.title = name;
+  ui.originalSize.textContent = bytes(size);
+  ui.original.hidden = false;
+}
+
+function showBrowserResults() {
+  benchmark = null;
+  ui.savedBenchmark.hidden = true;
+  ui.resultsHelp.textContent = "Median times from your browser";
+  setOriginal(file.name, file.size);
+}
+
+function loadBenchmark() {
+  benchmark = presets[Number(ui.benchmarkPreset.value)];
+  resetResults();
+  ui.savedBenchmark.hidden = false;
+  ui.resultsHelp.textContent = `Recorded native results · ${benchmark.cpu}`;
+  ui.benchmarkMethod.textContent = benchmark.methodology;
+  ui.benchmarkSource.href = benchmark.source;
+  setOriginal(benchmark.name, benchmark.rawBytes);
+  if (benchmark.frames) {
+    setMessage(ui.context, `${integer.format(benchmark.frames)} frames · ${benchmark.width} × ${benchmark.height} YUV420p`);
+  }
+  for (const row of benchmark.rows) results.set(row.id, row);
+  renderResults();
+}
+
 function selectFile(nextFile) {
   if (!nextFile || activeRun) return;
   file = nextFile;
+  showBrowserResults();
   resetResults();
   ui.dropTitle.textContent = file.name;
   ui.dropHint.textContent = `${bytes(file.size)} · Choose another file`;
-  ui.originalName.textContent = file.name;
-  ui.originalName.title = file.name;
-  ui.originalSize.textContent = bytes(file.size);
-  ui.original.hidden = false;
   ui.emptyHint.textContent = "Run the benchmark to compare the selected algorithms.";
   syncControls();
 }
@@ -204,8 +240,9 @@ function time(value) {
 }
 
 function speed(milliseconds) {
-  if (!file?.size || !Number.isFinite(milliseconds) || milliseconds <= 0) return "—";
-  return `${oneDecimal.format(file.size / mib / (milliseconds / 1000))} MiB/s`;
+  const rawBytes = benchmark?.rawBytes ?? file?.size;
+  if (!rawBytes || !Number.isFinite(milliseconds) || milliseconds <= 0) return "—";
+  return `${oneDecimal.format(rawBytes / mib / (milliseconds / 1000))} MiB/s`;
 }
 
 function metric(kind, caption, value, detail) {
@@ -249,7 +286,8 @@ function resultRow(result, position) {
   algorithm.append(rank, name);
   methodCell.append(algorithm);
 
-  const percent = file?.size ? result.packedBytes / file.size * 100 : null;
+  const rawBytes = benchmark?.rawBytes ?? file?.size;
+  const percent = rawBytes ? result.packedBytes / rawBytes * 100 : null;
   const ratio = percent === null ? "" : `${percent < 0.1 ? "<0.1" : oneDecimal.format(percent)}% of original`;
   const actions = node("td", "result-action");
   if (result.verified === true && result.compressed instanceof ArrayBuffer) {
@@ -271,9 +309,10 @@ function resultRow(result, position) {
 }
 
 function renderResults() {
-  const key = ui.sort.value;
+  const key = ui.sort.querySelector(":checked").value;
+  const value = (row) => Number.isFinite(row[key]) ? row[key] : Infinity;
   const sorted = [...results.values()].sort((first, second) =>
-    first[key] - second[key] || first.packedBytes - second.packedBytes || first.id.localeCompare(second.id));
+    value(first) - value(second) || first.packedBytes - second.packedBytes || first.id.localeCompare(second.id));
   ui.resultsBody.replaceChildren(...sorted.map((result, index) => resultRow(result, index + 1)));
   ui.results.hidden = sorted.length === 0;
   ui.empty.hidden = sorted.length > 0;
@@ -300,7 +339,7 @@ function startWorker() {
       methodsReady = true;
       buildMethods(data.algorithms);
       workerWarnings = data.warnings ?? [];
-      for (const warning of workerWarnings) addError(warning);
+      if (!benchmark) for (const warning of workerWarnings) addError(warning);
       return;
     }
     if (data.type === "error" && data.runId === undefined) {
@@ -367,6 +406,7 @@ async function begin(event) {
     .map(({ definition }) => definition.id);
   if (!algorithmIds.length || !file) return;
 
+  showBrowserResults();
   resetResults();
   const run = { id: ++runNumber, total: algorithmIds.length, finished: 0 };
   activeRun = run;
@@ -443,6 +483,21 @@ ui.selectMethods.addEventListener("click", () => {
   syncControls();
 });
 ui.sort.addEventListener("change", renderResults);
+for (const suite of benchmarkSuites) {
+  const group = node("optgroup");
+  group.label = suite.label;
+  for (const preset of suite.presets) {
+    const option = node("option", "", preset.name);
+    option.value = String(presets.indexOf(preset));
+    group.append(option);
+  }
+  ui.benchmarkPreset.append(group);
+}
+ui.loadBenchmark.addEventListener("click", () => {
+  loadBenchmark();
+  ui.benchmarkPreset.focus();
+});
+ui.benchmarkPreset.addEventListener("change", loadBenchmark);
 ui.form.addEventListener("submit", begin);
 ui.cancel.addEventListener("click", () => {
   if (!activeRun) return;

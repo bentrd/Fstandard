@@ -25,7 +25,9 @@ try {
     if (args[0] === 'dev') console.error('Using a temporary copy for this path. Restart Vite to pick up source edits.');
   }
 
-  const child = spawn(process.execPath, [join(cwd, 'node_modules/vite/bin/vite.js'), ...args], { cwd, stdio: 'inherit' });
+  const child = spawn(process.execPath, [join(cwd, 'node_modules/vite/bin/vite.js'), ...args], {
+    cwd, stdio: 'inherit', env: { ...process.env, FSTANDARD_SITE_SOURCE: site },
+  });
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => child.kill(signal));
   const code = await new Promise((resolve, reject) => {
     child.once('error', reject);

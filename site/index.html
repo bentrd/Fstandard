@@ -10,20 +10,10 @@
     <title>Fstandard Compression Benchmark</title>
   </head>
   <body>
-    <div class="topbar">
-      <header class="masthead">
-        <a class="brand" href="./" aria-label="Fstandard benchmark home">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          Fstandard
-        </a>
-        <span class="privacy"><i aria-hidden="true"></i> Files stay on this device</span>
-      </header>
-    </div>
-
     <div class="page">
       <main>
         <div class="intro">
-          <h1>Compression benchmark</h1>
+          <h1>Fstandard benchmark</h1>
           <p>Compare packed size and speed. Every result is checked against your original file.</p>
         </div>
 
@@ -32,7 +22,7 @@
             <h2 id="input-heading">Input</h2>
             <form id="benchmark-form" novalidate>
               <input id="source-file" type="file" tabindex="-1" hidden>
-              <button id="drop-zone" class="drop-zone" type="button" aria-describedby="drop-hint">
+              <button id="drop-zone" class="drop-zone" type="button" aria-describedby="drop-hint file-privacy">
                 <span class="file-icon" aria-hidden="true"></span>
                 <span class="drop-copy">
                   <strong id="drop-title">Choose a file</strong>
@@ -40,20 +30,27 @@
                 </span>
                 <span class="drop-arrow" aria-hidden="true">↗</span>
               </button>
+              <p id="file-privacy" class="privacy">Files stay on this device</p>
+              <button id="load-benchmark" class="text-button load-benchmark" type="button">Load benchmark</button>
 
               <details id="frame-settings" class="frame-settings">
-                <summary>Frame settings <span>Optional</span></summary>
+                <summary>
+                  <span class="frame-summary">
+                    Frame settings
+                    <small>Unlock FFV1, x264, and other frame codecs</small>
+                  </span>
+                </summary>
                 <div class="frame-fields">
                   <label for="frame-count">Frame count</label>
                   <input id="frame-count" type="number" inputmode="numeric" min="2" step="1" placeholder="e.g. 300" aria-describedby="frame-help">
-                  <p id="frame-help" class="field-help">For equal-sized raw frames, enter a count that divides the file size. Leave blank for ordinary files.</p>
+                  <p id="frame-help" class="field-help">Enter the number of equal-sized frames for Fstandard XOR, Blosc2, and Zstd Prefix. Leave blank for ordinary files.</p>
 
                   <p id="geometry-label" class="field-label">Raw YUV420P dimensions</p>
                   <div class="geometry-fields" role="group" aria-labelledby="geometry-label" aria-describedby="geometry-help">
                     <label for="frame-width"><span>Width</span><input id="frame-width" type="number" inputmode="numeric" min="2" step="2" placeholder="176"></label>
                     <label for="frame-height"><span>Height</span><input id="frame-height" type="number" inputmode="numeric" min="2" step="2" placeholder="144"></label>
                   </div>
-                  <p id="geometry-help" class="field-help">Enter both dimensions for codecs that need 8-bit planar YUV420P. Width and height must be even.</p>
+                  <p id="geometry-help" class="field-help">FFV1 and lossless x264 need headerless 8-bit YUV420p. Enter the frame count and even pixel dimensions that match the file.</p>
                 </div>
               </details>
 
@@ -79,16 +76,24 @@
             <div class="comparison-header">
               <div>
                 <h2 id="results-heading">Results</h2>
-                <p class="results-help">Median times from your browser</p>
+                <p id="results-help" class="results-help">Median times from your browser</p>
               </div>
               <div class="sort-control">
-                <label for="sort-results">Rank by</label>
-                <select id="sort-results">
-                  <option value="packedBytes">Packed size</option>
-                  <option value="encodeMs">Encode time</option>
-                  <option value="decodeMs">Decode time</option>
-                </select>
+                <span aria-hidden="true">Rank by</span>
+                <fieldset id="sort-results" class="sort-options">
+                  <legend class="sr-only">Rank by</legend>
+                  <label><input type="radio" name="sort-results" value="packedBytes" checked><span>Size</span></label>
+                  <label><input type="radio" name="sort-results" value="encodeMs"><span>Encode</span></label>
+                  <label><input type="radio" name="sort-results" value="decodeMs"><span>Decode</span></label>
+                </fieldset>
               </div>
+            </div>
+
+            <div id="saved-benchmark" class="saved-benchmark" hidden>
+              <label for="benchmark-preset">Dataset</label>
+              <select id="benchmark-preset"></select>
+              <p id="benchmark-method" class="field-help"></p>
+              <a id="benchmark-source" class="text-button">Recorded data</a>
             </div>
 
             <div id="original-summary" class="original-summary" hidden>

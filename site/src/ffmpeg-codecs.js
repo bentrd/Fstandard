@@ -44,15 +44,20 @@ async function convert(ffmpeg, input, inputName, outputName, arguments_) {
 
 const methods = [
   { id: 'ffv1', label: 'FFV1', description: 'Lossless video · single-threaded FFV1 v3 in Matroska',
-    flags: ['-c:v', 'ffv1', '-level', '3', '-coder', 'range_tab', '-context', '1',
-      '-slices', '4', '-slicecrc', '1', '-g', '12'] },
+    flags: (width, height) => ['-c:v', 'ffv1', '-level', '3', '-coder', 'range_tab', '-context', '1',
+      '-slices', Math.min(width, height) === 2 ? '1' : '4', '-slicecrc', '1', '-g', '12'] },
   { id: 'x264_lossless', label: 'Lossless x264', description: 'Lossless video · single-threaded QP 0, medium preset',
-    flags: ['-c:v', 'libx264', '-qp', '0', '-preset', 'medium'] },
+    flags: () => ['-c:v', 'libx264', '-qp', '0', '-preset', 'medium'] },
 ];
 
 export const videoCodecDefinitions = methods.map(({ flags, ...method }) => ({
   ...method, requiresFrames: true, requiresGeometry: true, extension: '.mkv',
 }));
+
+export function releaseFfmpegCodecs() {
+  engine?.terminate();
+  engine = undefined;
+}
 
 export async function createFfmpegCodecs() {
   const ffmpeg = await loadEngine();
@@ -67,7 +72,7 @@ export async function createFfmpegCodecs() {
         '-f', 'rawvideo', '-pixel_format', 'yuv420p', '-video_size', `${width}x${height}`,
         '-framerate', '30', '-i', 'source.yuv', '-map', '0:v:0', '-pix_fmt', '+yuv420p',
         '-fps_mode', 'passthrough', '-threads:v', '1', '-flags:v', '+bitexact',
-        ...method.flags, '-fflags', '+bitexact', '-f', 'matroska', 'packed.mkv',
+        ...method.flags(width, height), '-fflags', '+bitexact', '-f', 'matroska', 'packed.mkv',
       ]);
     },
     decode(bytes) {

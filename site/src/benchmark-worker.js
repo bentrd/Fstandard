@@ -1,6 +1,6 @@
 import { compress, decompress, init as initZstd } from "@bokuweb/zstd-wasm";
 import { gzipSync, gunzipSync } from "fflate";
-import { createFfmpegCodecs, videoCodecDefinitions } from "./ffmpeg-codecs.js";
+import { createFfmpegCodecs, releaseFfmpegCodecs, videoCodecDefinitions } from "./ffmpeg-codecs.js";
 import { createFrameXorCodec, equalFrameBytes } from "./frame-archives.js";
 import { createNativeCodecs, nativeCodecDefinitions } from "./native-codecs.js";
 
@@ -168,6 +168,8 @@ self.addEventListener("message", async ({ data }) => {
         self.postMessage({ type: "result", runId, result }, [result.compressed]);
       } catch (error) {
         self.postMessage({ type: "error", runId, algorithmId, message: message(error) });
+      } finally {
+        if (optionalModules.delete(createFfmpegCodecs)) releaseFfmpegCodecs();
       }
     }
   } catch (error) {
