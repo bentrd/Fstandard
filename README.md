@@ -1,6 +1,6 @@
-# FrameZ
+# Fstandard
 
-FrameZ is a lossless compressor for bundles of equally sized frames. It XORs each frame with the previous one, then compresses each residual in an independent Zstandard frame. The first frame supplies the starting pixels. Files without declared frame geometry use a standard zstd stream.
+Fstandard is a lossless compressor for bundles of equally sized frames. It XORs each frame with the previous one, then compresses each residual in an independent Zstandard frame. The first frame supplies the starting pixels. Files without declared frame geometry use a standard zstd stream.
 
 ## Use the codec
 
@@ -8,12 +8,12 @@ Build with a C11 compiler, `make`, `pkg-config`, and `libzstd`.
 
 ```sh
 make
-./framez encode --frames 300 input.yuv output.zxr
-./framez decode output.zxr restored.yuv
+./Fstandard encode --frames 300 input.yuv output.zxr
+./Fstandard decode output.zxr restored.yuv
 cmp input.yuv restored.yuv
 ```
 
-`--frames N` requires at least two equally sized, nonempty frames. Every byte of the input is restored in the original order. For an ordinary file, run `./framez encode input.bin output.zst`. The decoder accepts both archive types. The native codec supports individual XOR frames up to 64 MiB.
+`--frames N` requires at least two equally sized, nonempty frames. Every byte of the input is restored in the original order. For an ordinary file, run `./Fstandard encode input.bin output.zst`. The decoder accepts both archive types. The native codec supports individual XOR frames up to 64 MiB.
 
 A `.zxr` archive begins with `ZXR1` and a little-endian 32-bit frame count. Each following zstd frame contains one whole residual and declares its original length. Independent zstd frames reset the compression history. Pixel reconstruction still depends on previous frames, so a decoder reconstructs from the beginning of the bundle.
 
@@ -23,16 +23,16 @@ The table totals the three held-out 300-frame Xiph QCIF clips, Container, Forema
 
 | Method | Total packed bytes | Encode | Decode |
 |---|---:|---:|---:|
-| **FrameZ default, per-frame XOR + zstd** | **17,256,675** | 107–109 ms | 38–39 ms |
+| **Fstandard default, per-frame XOR + zstd** | **17,256,675** | 107–109 ms | 38–39 ms |
 | Single-stream XOR + zstd | 17,533,836 | 139–142 ms | 36–39 ms |
 | C-Blosc2 Delta + zstd, 16-frame chunks | 21,624,652 | **94.7–94.8 ms** | 41.8–41.9 ms |
 | Zstd with the previous frame as a reference prefix | 24,726,424 | 121–125 ms | 38–40 ms |
 
-FrameZ used **20.2% fewer bytes than the selected Blosc2 configuration**. Blosc2 encoded **about 12–13% faster**, and FrameZ decoded **about 8–9% faster** in these two runs. A separate sensitivity sweep gave Blosc2 the smallest result per test clip across seven chunk lengths. That reduced FrameZ's size lead to **7.5%**. Each Blosc2 chunk can be decoded independently. C-Blosc2 3.9.0 used its Delta filter with one frame per block and `clevel=2`, which maps to zstd level 3. [C-Blosc2 implementation](https://github.com/Blosc/c-blosc2/blob/v3.9.0/blosc/blosc2.c)
+Fstandard used **20.2% fewer bytes than the selected Blosc2 configuration**. Blosc2 encoded **about 12–13% faster**, and Fstandard decoded **about 8–9% faster** in these two runs. A separate sensitivity sweep gave Blosc2 the smallest result per test clip across seven chunk lengths. That reduced Fstandard's size lead to **7.5%**. Each Blosc2 chunk can be decoded independently. C-Blosc2 3.9.0 used its Delta filter with one frame per block and `clevel=2`, which maps to zstd level 3. [C-Blosc2 implementation](https://github.com/Blosc/c-blosc2/blob/v3.9.0/blosc/blosc2.c)
 
 Resetting zstd at each residual used **1.6% fewer bytes** and reduced encode time by **about 23%** compared with our earlier single-stream XOR. This is the reason for the new default. Decode times for the two layouts overlapped across runs. [Results with every clip and tuning run](delta_video_results.json)
 
-Adjacent-frame XOR and reversible data filters have prior implementations. FrameZ packages a small framing and decoding path and measures that exact configuration against nearby methods. The lab also covers [raw images](hybrid_image_results.json), [fonts](hybrid_results.json), and [standard byte and video corpora](standard_compression_results.json). The [video speed comparison](standard_video_speed_results.json) uses the **earlier single-stream XOR** version. The original model-counting experiments live in `codec.py`, `m2_font.py`, and `m3_benchmark.py`.
+Adjacent-frame XOR and reversible data filters have prior implementations. Fstandard packages a small framing and decoding path and measures that exact configuration against nearby methods. The lab also covers [raw images](hybrid_image_results.json), [fonts](hybrid_results.json), and [standard byte and video corpora](standard_compression_results.json). The [video speed comparison](standard_video_speed_results.json) uses the **earlier single-stream XOR** version. The original model-counting experiments live in `codec.py`, `m2_font.py`, and `m3_benchmark.py`.
 
 ### Reproduce the comparison
 
@@ -46,9 +46,9 @@ The sensitivity option runs the extra Blosc2 chunk-length sweep. Compare the out
 
 ## Browser benchmark
 
-The [Pages demo source](site/) accepts any local file up to 32 MiB. It compresses the bytes in a browser worker and verifies the decoded output before offering a download. Use the ranking control to sort by packed size, encode time, or decode time.
+The live Fstandard demo accepts any local file up to 32 MiB. It compresses the bytes in a browser worker and verifies the decoded output before offering a download. Use the ranking control to sort by packed size, encode time, or decode time. [Open the demo](https://bentrd.github.io/Fstandard/) · [Demo source](site/)
 
-Gzip, zstd, and FrameZ can test any file. Enter a frame count to enable FrameZ's XOR mode, C-Blosc2 Delta + zstd, and previous-frame zstd prefixes. To run FFV1 and lossless x264, use an unpackaged `yuv420p` file and enter its even width and height in pixels. The browser uses its own JavaScript and WebAssembly engines. Its timings describe that browser run, separately from the native table above. [Browser dependencies and licenses](site/public/third-party.txt)
+Gzip, zstd, and Fstandard can test any file. Enter a frame count to enable Fstandard's XOR mode, C-Blosc2 Delta + zstd, and previous-frame zstd prefixes. To run FFV1 and lossless x264, use an unpackaged `yuv420p` file and enter its even width and height in pixels. The browser uses its own JavaScript and WebAssembly engines. Its timings describe that browser run, separately from the native table above. [Browser dependencies and licenses](site/public/third-party.txt)
 
 ```sh
 cd site

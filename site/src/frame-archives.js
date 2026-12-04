@@ -44,7 +44,7 @@ function frameEnd(view, offset) {
 export function createFrameXorCodec(zstd) {
   return {
     id: "xor_zstd",
-    label: "FrameZ",
+    label: "Fstandard",
     description: "With a frame count, XOR each frame against its predecessor and pack each residual in its own Zstandard level 3 frame. Otherwise emit a stock Zstandard stream.",
     async encode(source, { frameCount } = {}) {
       if (frameCount == null) {

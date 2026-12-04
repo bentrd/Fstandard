@@ -5,10 +5,10 @@ ZSTD_CFLAGS := $(shell $(PKG_CONFIG) --cflags libzstd)
 ZSTD_LIBS := $(shell $(PKG_CONFIG) --libs libzstd)
 
 .PHONY: all clean
-all: framez
+all: Fstandard
 
-framez: framez.c
+Fstandard: fstandard.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(ZSTD_CFLAGS) $(LDFLAGS) -o $@ $< $(ZSTD_LIBS) $(LDLIBS)
 
 clean:
-	$(RM) framez
+	$(RM) Fstandard

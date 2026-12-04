@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 /framez
+/Fstandard
 /site/node_modules/
 /site/dist/
 /site/test-results/

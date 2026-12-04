@@ -8,7 +8,7 @@ License: licenses/fflate.txt
 https://github.com/bokuweb/zstd-wasm/tree/87277ab93c2861d6c265a2ff43c7e7fb14d9a8c5
 Licenses: licenses/zstd-wasm.txt and licenses/zstd.txt
 
-FrameZ native browser module
+Fstandard native browser module
 Built from site/native/browser-codecs.c using site/native/build.py and Emscripten 4.0.12.
 C-Blosc2 3.9.0 is pinned at f272a2c99a1423e14be1d49deee1a5f60de1fea9.
 https://github.com/Blosc/c-blosc2/tree/f272a2c99a1423e14be1d49deee1a5f60de1fea9

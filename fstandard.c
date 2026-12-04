@@ -1,4 +1,4 @@
-/* FrameZ: ordinary Zstandard, or independent Zstandard-compressed XOR frames.
+/* Fstandard: ordinary Zstandard, or independent Zstandard-compressed XOR frames.
  *
  * ZXR1 format: four magic bytes, a little-endian uint32 frame count, and that
  * many complete Zstandard frames with their content sizes. The first carries
@@ -40,7 +40,7 @@ typedef struct {
 
 static _Noreturn void fail(const char *message)
 {
-    fprintf(stderr, "framez: %s\n", message);
+    fprintf(stderr, "Fstandard: %s\n", message);
     exit(EXIT_FAILURE);
 }
 
@@ -88,12 +88,12 @@ static FILE *open_input(const char *path, struct stat *info)
 {
     int descriptor = open(path, O_RDONLY | O_NONBLOCK);
     if (descriptor < 0 || fstat(descriptor, info) != 0)
-        file_error("framez: open input");
+        file_error("Fstandard: open input");
     if (!S_ISREG(info->st_mode) || info->st_size < 0)
         fail("input must be a regular file");
     FILE *file = fdopen(descriptor, "rb");
     if (file == NULL)
-        file_error("framez: open input stream");
+        file_error("Fstandard: open input stream");
     return file;
 }
 
@@ -102,7 +102,7 @@ static void check_destination(const char *path, const struct stat *input)
     struct stat destination;
     if (stat(path, &destination) != 0) {
         if (errno != ENOENT)
-            file_error("framez: inspect destination");
+            file_error("Fstandard: inspect destination");
         return;
     }
     if (input->st_dev == destination.st_dev && input->st_ino == destination.st_ino)
@@ -111,7 +111,7 @@ static void check_destination(const char *path, const struct stat *input)
 
 static FILE *open_output(const char *path)
 {
-    static const char suffix[] = ".framez.XXXXXX";
+    static const char suffix[] = ".fstandard.XXXXXX";
     const char *separator = strrchr(path, '/');
     size_t directory = separator == NULL ? 0 : (size_t)(separator - path) + 1;
     if (directory > SIZE_MAX - sizeof(suffix))
@@ -122,11 +122,11 @@ static FILE *open_output(const char *path)
 
     int descriptor = mkstemp(temporary);
     if (descriptor < 0)
-        file_error("framez: create temporary output");
+        file_error("Fstandard: create temporary output");
     pending_output = temporary;
     FILE *file = fdopen(descriptor, "wb");
     if (file == NULL)
-        file_error("framez: open output stream");
+        file_error("Fstandard: open output stream");
     return file;
 }
 
@@ -134,14 +134,14 @@ static size_t read_bytes(FILE *file, unsigned char *buffer, size_t count)
 {
     size_t size = fread(buffer, 1, count, file);
     if (ferror(file))
-        file_error("framez: read input");
+        file_error("Fstandard: read input");
     return size;
 }
 
 static void write_bytes(FILE *file, const unsigned char *buffer, size_t count)
 {
     if (fwrite(buffer, 1, count, file) != count)
-        file_error("framez: write output");
+        file_error("Fstandard: write output");
 }
 
 static ZSTD_CCtx *create_encoder(void)
@@ -340,7 +340,7 @@ static void decode(FILE *input, FILE *output)
     bool xored = read_bytes(input, magic, sizeof(magic)) == sizeof(magic)
         && memcmp(magic, xor_magic, sizeof(magic)) == 0;
     if (!xored && fseeko(input, 0, SEEK_SET) != 0)
-        file_error("framez: rewind input");
+        file_error("Fstandard: rewind input");
 
     ZSTD_DCtx *context = ZSTD_createDCtx();
     if (context == NULL)
@@ -358,8 +358,8 @@ static void decode(FILE *input, FILE *output)
 
 int main(int argc, char **argv)
 {
-    static const char usage[] = "usage: framez encode [--frames N] INPUT OUTPUT\n"
-                                "       framez decode INPUT OUTPUT";
+    static const char usage[] = "usage: Fstandard encode [--frames N] INPUT OUTPUT\n"
+                                "       Fstandard decode INPUT OUTPUT";
     if (argc == 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0)) {
         puts(usage);
         return EXIT_SUCCESS;
@@ -388,12 +388,12 @@ int main(int argc, char **argv)
         encode_zstd(input, output, (unsigned long long)input_info.st_size);
 
     if (fclose(input) != 0)
-        file_error("framez: close input");
+        file_error("Fstandard: close input");
     if (fclose(output) != 0)
-        file_error("framez: close temporary output");
+        file_error("Fstandard: close temporary output");
     check_destination(output_path, &input_info);
     if (rename(pending_output, output_path) != 0)
-        file_error("framez: replace destination");
+        file_error("Fstandard: replace destination");
     free(pending_output);
     pending_output = NULL;
     return EXIT_SUCCESS;
