@@ -1,0 +1,538 @@
+{
+  "cpu": "Apple M2",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.3.19.1)",
+  "ffmpeg": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+  "native_levels": {
+    "gzip": 6,
+    "zstd": 3
+  },
+  "video_reference_formats": {
+    "ffv1": "FFV1 level 3 in Matroska",
+    "x264_lossless": "libx264 QP 0, medium preset, in Matroska"
+  },
+  "notes": {
+    "canterbury_fallback": "Without frame geometry the wrapper uses the direct native zstd path.",
+    "video_reference_scope": "Lossless reference files contain playback geometry; native frames restore raw pixels.",
+    "timing": "Native medians use warmed, reused contexts. FFmpeg comparisons are size-only."
+  },
+  "canterbury": {
+    "source_url": "https://corpus.canterbury.ac.nz/descriptions/",
+    "archive_url": "https://corpus.canterbury.ac.nz/resources/cantrbry.tar.gz",
+    "archive_sha256": "f140e8a5b73d3f53198555a63bfb827889394a42f20825df33c810c3d5e3f8fb",
+    "results": [
+      {
+        "dataset": "alice29.txt",
+        "input_sha256": "7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0",
+        "frame_count": 0,
+        "raw_bytes": 152089,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 54416,
+            "encode_us": 6072.0,
+            "decode_us": 148.625,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 56970,
+            "encode_us": 601.0,
+            "decode_us": 154.75,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "asyoulik.txt",
+        "input_sha256": "eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc",
+        "frame_count": 0,
+        "raw_bytes": 125179,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 48909,
+            "encode_us": 4683.0,
+            "decode_us": 138.875,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 50324,
+            "encode_us": 470.5,
+            "decode_us": 114.25,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "cp.html",
+        "input_sha256": "e0cd21cef5b6c4069461e949be100080c3ce887de6f1dd8626c480528efaaf61",
+        "frame_count": 0,
+        "raw_bytes": 24603,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 7973,
+            "encode_us": 366.25,
+            "decode_us": 18.797,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 8464,
+            "encode_us": 51.0,
+            "decode_us": 18.828,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "fields.c",
+        "input_sha256": "85d73e354cc50cec76cb5a50537cf8dc035f8cbb8480f9e1cbe2f7d6c23393c7",
+        "frame_count": 0,
+        "raw_bytes": 11150,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 3134,
+            "encode_us": 146.625,
+            "decode_us": 9.258,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 3380,
+            "encode_us": 23.641,
+            "decode_us": 9.828,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "grammar.lsp",
+        "input_sha256": "1b0805dfc0ae706b35aac2bb4e15f02485efd24dda5dbd29de7b2f84d1a88c15",
+        "frame_count": 0,
+        "raw_bytes": 3721,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 1234,
+            "encode_us": 38.062,
+            "decode_us": 4.984,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 1291,
+            "encode_us": 10.023,
+            "decode_us": 4.555,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "kennedy.xls",
+        "input_sha256": "9af47239ca29dfe20e633f80bbbb9a4cc9783d0803d7b2b5626f42e4c3790420",
+        "frame_count": 0,
+        "raw_bytes": 1029744,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 204004,
+            "encode_us": 22088.0,
+            "decode_us": 615.0,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 111827,
+            "encode_us": 1542.0,
+            "decode_us": 781.5,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "lcet10.txt",
+        "input_sha256": "5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f",
+        "frame_count": 0,
+        "raw_bytes": 426754,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 144916,
+            "encode_us": 13537.0,
+            "decode_us": 380.75,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 141024,
+            "encode_us": 1490.0,
+            "decode_us": 346.0,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "plrabn12.txt",
+        "input_sha256": "07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c",
+        "frame_count": 0,
+        "raw_bytes": 481861,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 195273,
+            "encode_us": 20594.0,
+            "decode_us": 546.0,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 191684,
+            "encode_us": 2139.0,
+            "decode_us": 448.75,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "ptt5",
+        "input_sha256": "0ec3a75089bb52342813496b17e51377bc9eba3cb519a444d67025354841d650",
+        "frame_count": 0,
+        "raw_bytes": 513216,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 56477,
+            "encode_us": 6895.0,
+            "decode_us": 248.5,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 54420,
+            "encode_us": 480.0,
+            "decode_us": 199.125,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "sum",
+        "input_sha256": "ee5733cd76ecc2f9d8ff156adc3c02a7a851051dcf43a2d56ff4ee4ff606bdb3",
+        "frame_count": 0,
+        "raw_bytes": 38240,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 13002,
+            "encode_us": 1246.0,
+            "decode_us": 32.219,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 13375,
+            "encode_us": 74.188,
+            "decode_us": 29.188,
+            "selected_mode": null
+          }
+        ]
+      },
+      {
+        "dataset": "xargs.1",
+        "input_sha256": "c58aeb5d2d1e12751d47e7412b45784405fc30a5671b03d480fa05776e183619",
+        "frame_count": 0,
+        "raw_bytes": 4227,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 1748,
+            "encode_us": 45.125,
+            "decode_us": 6.055,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 1799,
+            "encode_us": 12.039,
+            "decode_us": 5.156,
+            "selected_mode": null
+          }
+        ]
+      }
+    ]
+  },
+  "xiph_video": {
+    "source_url": "https://media.xiph.org/video/derf/",
+    "results": [
+      {
+        "dataset": "Akiyo",
+        "source_url": "https://media.xiph.org/video/derf/y4m/akiyo_qcif.y4m",
+        "source_sha256": "df88d83cbf6d99f3ec41f2c1fd2e67665d2a71ff8caa08f8b6bc46bf4567ea2e",
+        "sha256": "e1efee0e95c6d27aefe2294a727768334db8466e67bf4a49cf8f5b2fb8b49108",
+        "width": 176,
+        "height": 144,
+        "fps_num": 30000,
+        "fps_den": 1001,
+        "chroma": "420",
+        "chroma_location": "unspecified",
+        "pixel_format": "yuv420p",
+        "frame_bytes": 38016,
+        "development": true,
+        "input_sha256": "e1efee0e95c6d27aefe2294a727768334db8466e67bf4a49cf8f5b2fb8b49108",
+        "frame_count": 300,
+        "raw_bytes": 11404800,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 7217571,
+            "encode_us": 461241.0,
+            "decode_us": 21554.0,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 3327252,
+            "encode_us": 30225.0,
+            "decode_us": 9763.0,
+            "selected_mode": null
+          },
+          {
+            "id": "interleaved_zstd",
+            "bytes": 1985835,
+            "encode_us": 26910.0,
+            "decode_us": 13209.0,
+            "selected_mode": null
+          },
+          {
+            "id": "frame_xor_zstd",
+            "bytes": 2239650,
+            "encode_us": 24344.0,
+            "decode_us": 7906.0,
+            "selected_mode": null
+          },
+          {
+            "id": "adaptive_zstd",
+            "bytes": 1985835,
+            "encode_us": 81384.0,
+            "decode_us": 13441.0,
+            "selected_mode": "interleaved"
+          }
+        ],
+        "video_reference_bytes": {
+          "ffv1": 3420378,
+          "x264_lossless": 1243602
+        }
+      },
+      {
+        "dataset": "Container",
+        "source_url": "https://media.xiph.org/video/derf/y4m/container_qcif.y4m",
+        "source_sha256": "dcb97fbd0a93d4f95eba39854d1f10fb757cd8acf9c2c06caeafa8884fc83a4b",
+        "sha256": "38a83004e1314c8decee09e937191699ff88bcd986083801118208f161cca9ea",
+        "width": 176,
+        "height": 144,
+        "fps_num": 30000,
+        "fps_den": 1001,
+        "chroma": "420",
+        "chroma_location": "unspecified",
+        "pixel_format": "yuv420p",
+        "frame_bytes": 38016,
+        "development": false,
+        "input_sha256": "38a83004e1314c8decee09e937191699ff88bcd986083801118208f161cca9ea",
+        "frame_count": 300,
+        "raw_bytes": 11404800,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 7133622,
+            "encode_us": 423471.0,
+            "decode_us": 21658.0,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 6711082,
+            "encode_us": 52708.0,
+            "decode_us": 15024.0,
+            "selected_mode": null
+          },
+          {
+            "id": "interleaved_zstd",
+            "bytes": 3907010,
+            "encode_us": 50126.0,
+            "decode_us": 20150.0,
+            "selected_mode": null
+          },
+          {
+            "id": "frame_xor_zstd",
+            "bytes": 4180701,
+            "encode_us": 44890.0,
+            "decode_us": 11517.0,
+            "selected_mode": null
+          },
+          {
+            "id": "adaptive_zstd",
+            "bytes": 3907010,
+            "encode_us": 146724.0,
+            "decode_us": 18497.0,
+            "selected_mode": "interleaved"
+          }
+        ],
+        "video_reference_bytes": {
+          "ffv1": 4805336,
+          "x264_lossless": 2593719
+        }
+      },
+      {
+        "dataset": "Foreman",
+        "source_url": "https://media.xiph.org/video/derf/y4m/foreman_qcif.y4m",
+        "source_sha256": "9b37e95ae2d06b3b173d6130965f450009216084bae12b2025248814baf057af",
+        "sha256": "607a744279bb916e7e03f95bb1cf3605b7218b00a94a6135563d5868ce041a7f",
+        "width": 176,
+        "height": 144,
+        "fps_num": 30000,
+        "fps_den": 1001,
+        "chroma": "420",
+        "chroma_location": "unspecified",
+        "pixel_format": "yuv420p",
+        "frame_bytes": 38016,
+        "development": false,
+        "input_sha256": "607a744279bb916e7e03f95bb1cf3605b7218b00a94a6135563d5868ce041a7f",
+        "frame_count": 300,
+        "raw_bytes": 11404800,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 8230666,
+            "encode_us": 365944.0,
+            "decode_us": 22943.0,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 8275624,
+            "encode_us": 51632.0,
+            "decode_us": 14063.0,
+            "selected_mode": null
+          },
+          {
+            "id": "interleaved_zstd",
+            "bytes": 7442695,
+            "encode_us": 54550.0,
+            "decode_us": 19294.0,
+            "selected_mode": null
+          },
+          {
+            "id": "frame_xor_zstd",
+            "bytes": 6647970,
+            "encode_us": 47867.0,
+            "decode_us": 11836.0,
+            "selected_mode": null
+          },
+          {
+            "id": "adaptive_zstd",
+            "bytes": 6647970,
+            "encode_us": 154232.0,
+            "decode_us": 11978.0,
+            "selected_mode": "frame_xor"
+          }
+        ],
+        "video_reference_bytes": {
+          "ffv1": 5255887,
+          "x264_lossless": 3693664
+        }
+      },
+      {
+        "dataset": "Coastguard",
+        "source_url": "https://media.xiph.org/video/derf/y4m/coastguard_qcif.y4m",
+        "source_sha256": "94b615bcb5f89edc601b0e570a599ef584e066e647647b9b5d8b70fb8ebb0146",
+        "sha256": "c74c2404afdcdf2c133723d6d89f0a9ec37d96fe3fbba363503b41de9785040b",
+        "width": 176,
+        "height": 144,
+        "fps_num": 30000,
+        "fps_den": 1001,
+        "chroma": "420",
+        "chroma_location": "unspecified",
+        "pixel_format": "yuv420p",
+        "frame_bytes": 38016,
+        "development": false,
+        "input_sha256": "c74c2404afdcdf2c133723d6d89f0a9ec37d96fe3fbba363503b41de9785040b",
+        "frame_count": 300,
+        "raw_bytes": 11404800,
+        "gzip_version": "1.2.12",
+        "zstd_version": "1.5.7",
+        "rows": [
+          {
+            "id": "gzip",
+            "bytes": 8056300,
+            "encode_us": 419533.0,
+            "decode_us": 23742.0,
+            "selected_mode": null
+          },
+          {
+            "id": "zstd",
+            "bytes": 7890598,
+            "encode_us": 47074.0,
+            "decode_us": 14190.0,
+            "selected_mode": null
+          },
+          {
+            "id": "interleaved_zstd",
+            "bytes": 7089422,
+            "encode_us": 41087.0,
+            "decode_us": 16657.0,
+            "selected_mode": null
+          },
+          {
+            "id": "frame_xor_zstd",
+            "bytes": 6705165,
+            "encode_us": 44296.0,
+            "decode_us": 12993.0,
+            "selected_mode": null
+          },
+          {
+            "id": "adaptive_zstd",
+            "bytes": 6705165,
+            "encode_us": 137020.0,
+            "decode_us": 13725.0,
+            "selected_mode": "frame_xor"
+          }
+        ],
+        "video_reference_bytes": {
+          "ffv1": 5860943,
+          "x264_lossless": 4132036
+        }
+      }
+    ]
+  }
+}

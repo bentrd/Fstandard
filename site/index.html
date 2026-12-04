@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f5f5f7">
+    <meta name="description" content="Compare lossless compression size and speed on local files in your browser.">
+    <link rel="icon" href="data:,">
+    <title>Compression Bench</title>
+  </head>
+  <body>
+    <div class="topbar">
+      <header class="masthead">
+        <a class="brand" href="./" aria-label="Compression Bench home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          Compression Bench
+        </a>
+        <span class="privacy"><i aria-hidden="true"></i> Files stay on this device</span>
+      </header>
+    </div>
+
+    <div class="page">
+      <main>
+        <div class="intro">
+          <h1>Compression benchmark</h1>
+          <p>Compare packed size and speed. Every result is checked against your original file.</p>
+        </div>
+
+        <div class="workspace">
+          <section class="panel setup" aria-labelledby="input-heading">
+            <h2 id="input-heading">Input</h2>
+            <form id="benchmark-form" novalidate>
+              <input id="source-file" type="file" tabindex="-1" hidden>
+              <button id="drop-zone" class="drop-zone" type="button" aria-describedby="drop-hint">
+                <span class="file-icon" aria-hidden="true"></span>
+                <span class="drop-copy">
+                  <strong id="drop-title">Choose a file</strong>
+                  <span id="drop-hint">or drag it here</span>
+                </span>
+                <span class="drop-arrow" aria-hidden="true">↗</span>
+              </button>
+
+              <details id="frame-settings" class="frame-settings">
+                <summary>Frame settings <span>Optional</span></summary>
+                <div class="frame-fields">
+                  <label for="frame-count">Frame count</label>
+                  <input id="frame-count" type="number" inputmode="numeric" min="2" step="1" placeholder="e.g. 300" aria-describedby="frame-help">
+                  <p id="frame-help" class="field-help">For equal-sized raw frames, enter a count that divides the file size. Leave blank for ordinary files.</p>
+
+                  <p id="geometry-label" class="field-label">Raw YUV420P dimensions</p>
+                  <div class="geometry-fields" role="group" aria-labelledby="geometry-label" aria-describedby="geometry-help">
+                    <label for="frame-width"><span>Width</span><input id="frame-width" type="number" inputmode="numeric" min="2" step="2" placeholder="176"></label>
+                    <label for="frame-height"><span>Height</span><input id="frame-height" type="number" inputmode="numeric" min="2" step="2" placeholder="144"></label>
+                  </div>
+                  <p id="geometry-help" class="field-help">Enter both dimensions for codecs that need 8-bit planar YUV420P. Width and height must be even.</p>
+                </div>
+              </details>
+
+              <fieldset class="method-fieldset">
+                <legend>Algorithms</legend>
+                <button id="select-methods" class="text-button" type="button" disabled>Select all</button>
+                <div id="method-list" class="method-list">
+                  <p class="field-help">Loading codecs…</p>
+                </div>
+              </fieldset>
+
+              <p id="input-error" class="message error-message" role="alert" hidden></p>
+              <div class="form-actions">
+                <button id="run-button" class="primary-button" type="submit" disabled>
+                  <span id="run-label">Run benchmark</span><span class="run-arrow" aria-hidden="true">→</span>
+                </button>
+                <button id="cancel-button" class="secondary-button" type="button" hidden>Cancel</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel comparison" aria-labelledby="results-heading">
+            <div class="comparison-header">
+              <div>
+                <h2 id="results-heading">Results</h2>
+                <p class="results-help">Median times from your browser</p>
+              </div>
+              <div class="sort-control">
+                <label for="sort-results">Rank by</label>
+                <select id="sort-results">
+                  <option value="packedBytes">Packed size</option>
+                  <option value="encodeMs">Encode time</option>
+                  <option value="decodeMs">Decode time</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="original-summary" class="original-summary" hidden>
+              <div>
+                <span>Original</span>
+                <strong id="original-name"></strong>
+              </div>
+              <span id="original-size" class="original-size"></span>
+            </div>
+
+            <p id="run-context" class="run-context" hidden></p>
+            <p id="run-status" class="run-status" role="status" aria-live="polite" hidden></p>
+            <ul id="benchmark-errors" class="benchmark-errors" role="alert" hidden></ul>
+
+            <div id="empty-results" class="empty-results">
+              <div class="empty-plot" aria-hidden="true"><i></i><i></i><i></i></div>
+              <strong id="empty-title">No results yet</strong>
+              <p id="empty-hint">Choose a file and run the benchmark to compare algorithms.</p>
+            </div>
+
+            <div id="results-view" class="results-view" hidden>
+              <table class="results-table">
+                <caption class="sr-only">Compression benchmark results</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Algorithm</th>
+                    <th scope="col" data-sort="packedBytes" aria-sort="ascending">Packed size</th>
+                    <th scope="col" data-sort="encodeMs">Encode</th>
+                    <th scope="col" data-sort="decodeMs">Decode</th>
+                    <th scope="col"><span class="sr-only">Files</span></th>
+                  </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="site-footer"><a href="./third-party.txt">Third-party notices</a></footer>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

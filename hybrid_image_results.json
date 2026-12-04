@@ -1,0 +1,432 @@
+{
+  "cpu": "Apple M2",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.3.19.1)",
+  "levels": {
+    "gzip": 6,
+    "zstd": 3
+  },
+  "timing": "Median microseconds per operation, native warm contexts and preallocated buffers.",
+  "transform_header_bytes": 5,
+  "zstd_frame": {
+    "content_size": true,
+    "checksum": false
+  },
+  "results": [
+    {
+      "dataset": "Cells3D membrane stack",
+      "frame_count": 60,
+      "input_sha256": "ed5aecd6bfbdcdb82537ab5a1cca49d3faf59951717cb45e16008056eb2b39c8",
+      "kind": "aligned-volume",
+      "urls": [
+        "https://gitlab.com/scikit-image/data/-/raw/2cdc5ce89b334d28f06a58c9f0ca21aa6992a5ba/cells3d.tif"
+      ],
+      "source_sha256": [
+        "afc7c7d80d38bfde09788b4064ac1e64ec14e88454ab785ebdc8dbba5ca3b222"
+      ],
+      "source_dimensions": [
+        60,
+        2,
+        256,
+        256
+      ],
+      "source_axes": "ZCYX",
+      "frame_dimensions": [
+        256,
+        256
+      ],
+      "planes": [
+        [
+          256,
+          256
+        ]
+      ],
+      "dtype": "uint16-le",
+      "layout": "ZYX",
+      "decoded": true,
+      "transform": "Decode TIFF, retain channel 0 (membrane) at all Z positions; no resampling.",
+      "sha256": "ed5aecd6bfbdcdb82537ab5a1cca49d3faf59951717cb45e16008056eb2b39c8",
+      "raw_bytes": 7864320,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 6268606,
+          "encode_us": 225560.0,
+          "decode_us": 18360.0,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 6377015,
+          "encode_us": 24272.0,
+          "decode_us": 7440.0,
+          "selected_mode": null
+        },
+        {
+          "id": "interleaved_zstd",
+          "bytes": 6033685,
+          "encode_us": 36946.0,
+          "decode_us": 11810.0,
+          "selected_mode": null
+        },
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 6264541,
+          "encode_us": 17717.0,
+          "decode_us": 6615.0,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 6033685,
+          "encode_us": 78764.0,
+          "decode_us": 12197.0,
+          "selected_mode": "interleaved"
+        }
+      ],
+      "popcount_probe": {
+        "words": 966656,
+        "zero_words": 0,
+        "rank_bits": 53293936,
+        "bytes_with_fixed_7_bit_counts": 7638638,
+        "bytes_with_ideal_counts_excluding_model": 7312461
+      }
+    },
+    {
+      "dataset": "Akiyo QCIF video",
+      "frame_count": 96,
+      "input_sha256": "e3f5eeb0d4416179c8027a97afc8fc5ab34758b66cc3eddc0f73d34dcf10ad88",
+      "kind": "aligned-video",
+      "urls": [
+        "https://media.xiph.org/video/derf/y4m/akiyo_qcif.y4m"
+      ],
+      "source_sha256": [
+        "df88d83cbf6d99f3ec41f2c1fd2e67665d2a71ff8caa08f8b6bc46bf4567ea2e"
+      ],
+      "source_dimensions": [
+        300,
+        176,
+        144
+      ],
+      "source_axes": "frames,width,height (luma)",
+      "frame_dimensions": [
+        176,
+        144
+      ],
+      "planes": [
+        [
+          176,
+          144
+        ],
+        [
+          88,
+          72
+        ],
+        [
+          88,
+          72
+        ]
+      ],
+      "dtype": "uint8",
+      "layout": "YUV420P",
+      "decoded": false,
+      "transform": "Extract native planar samples of frames 0 through 95; remove Y4M headers.",
+      "sha256": "e3f5eeb0d4416179c8027a97afc8fc5ab34758b66cc3eddc0f73d34dcf10ad88",
+      "raw_bytes": 3649536,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 2307628,
+          "encode_us": 141472.0,
+          "decode_us": 6377.0,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 1096126,
+          "encode_us": 9207.0,
+          "decode_us": 2913.0,
+          "selected_mode": null
+        },
+        {
+          "id": "interleaved_zstd",
+          "bytes": 716839,
+          "encode_us": 9125.0,
+          "decode_us": 3394.0,
+          "selected_mode": null
+        },
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 741555,
+          "encode_us": 8206.0,
+          "decode_us": 2699.0,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 716839,
+          "encode_us": 26524.0,
+          "decode_us": 3333.0,
+          "selected_mode": "interleaved"
+        }
+      ],
+      "popcount_probe": {
+        "words": 451440,
+        "zero_words": 243871,
+        "rank_bits": 5825058,
+        "bytes_with_fixed_7_bit_counts": 1161159,
+        "bytes_with_ideal_counts_excluding_model": 931252
+      }
+    },
+    {
+      "dataset": "Kodak RGB photographs",
+      "frame_count": 8,
+      "input_sha256": "9fd8f189a4ff86239bd97d2c339f885ff83685a4d1687c84aaea5853d54cae8e",
+      "urls": [
+        "https://r0k.us/graphics/kodak/kodak/kodim01.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim04.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim07.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim10.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim13.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim16.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim19.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim23.png"
+      ],
+      "source_sha256": [
+        "a56e27cbf5f843c048b6af1d6e090760e9c92fadba88b7dee0205918a37523bd",
+        "e3b946107c5d3441c022f678d0c3caf1e224d81b1604ba840a4f88e562de61aa",
+        "b77d3f006f42414bb242222e0482e750c0fb9e5ee8d4bed2f6f11c5605fe54a4",
+        "9dfb70f5867c29ff9ed6313683f19b3d867849e40fbc0c4c54a4a89df341cf23",
+        "bc34a3ce58dea09dce1704c997171602de90cb34d0c8503a988b77f473d39b08",
+        "a89c7268ccd4718ba424a99fc4643c572cf692ca6eae887185ceb4e9f11d2e54",
+        "b7450b264b1b0a411390d8931b112c27905a992520fc90569dc4b920aa32bbdc",
+        "e3111a2fd4da24af15d6459ef9eacfe54106b38e27b4a21821b75c3f5d2d5baf"
+      ],
+      "source_dimensions": [
+        [
+          768,
+          512
+        ],
+        [
+          512,
+          768
+        ],
+        [
+          768,
+          512
+        ],
+        [
+          512,
+          768
+        ],
+        [
+          768,
+          512
+        ],
+        [
+          768,
+          512
+        ],
+        [
+          512,
+          768
+        ],
+        [
+          768,
+          512
+        ]
+      ],
+      "source_axes": "width,height per PNG in archive order",
+      "kind": "unrelated-photos",
+      "frame_dimensions": [
+        512,
+        512
+      ],
+      "dtype": "uint8",
+      "layout": "RGB24",
+      "decoded": true,
+      "crop_boxes": [
+        [
+          128,
+          0,
+          640,
+          512
+        ],
+        [
+          0,
+          128,
+          512,
+          640
+        ],
+        [
+          128,
+          0,
+          640,
+          512
+        ],
+        [
+          0,
+          128,
+          512,
+          640
+        ],
+        [
+          128,
+          0,
+          640,
+          512
+        ],
+        [
+          128,
+          0,
+          640,
+          512
+        ],
+        [
+          0,
+          128,
+          512,
+          640
+        ],
+        [
+          128,
+          0,
+          640,
+          512
+        ]
+      ],
+      "transform": "Decode and center-crop each PNG to 512\u00d7512; no resampling or color conversion.",
+      "sha256": "9fd8f189a4ff86239bd97d2c339f885ff83685a4d1687c84aaea5853d54cae8e",
+      "raw_bytes": 6291456,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 3995870,
+          "encode_us": 165711.0,
+          "decode_us": 12024.0,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 4320200,
+          "encode_us": 25748.0,
+          "decode_us": 6471.0,
+          "selected_mode": null
+        },
+        {
+          "id": "interleaved_zstd",
+          "bytes": 5937776,
+          "encode_us": 9605.0,
+          "decode_us": 6220.0,
+          "selected_mode": null
+        },
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 5931745,
+          "encode_us": 12096.0,
+          "decode_us": 3725.0,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 4320200,
+          "encode_us": 47141.0,
+          "decode_us": 6398.0,
+          "selected_mode": "raw"
+        }
+      ]
+    },
+    {
+      "dataset": "Kodak original PNG archive",
+      "frame_count": 0,
+      "input_sha256": "82b2223fd6dadd07d657677ccfd243e109b035a717024e50258ef9795b333df4",
+      "urls": [
+        "https://r0k.us/graphics/kodak/kodak/kodim01.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim04.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim07.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim10.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim13.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim16.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim19.png",
+        "https://r0k.us/graphics/kodak/kodak/kodim23.png"
+      ],
+      "source_sha256": [
+        "a56e27cbf5f843c048b6af1d6e090760e9c92fadba88b7dee0205918a37523bd",
+        "e3b946107c5d3441c022f678d0c3caf1e224d81b1604ba840a4f88e562de61aa",
+        "b77d3f006f42414bb242222e0482e750c0fb9e5ee8d4bed2f6f11c5605fe54a4",
+        "9dfb70f5867c29ff9ed6313683f19b3d867849e40fbc0c4c54a4a89df341cf23",
+        "bc34a3ce58dea09dce1704c997171602de90cb34d0c8503a988b77f473d39b08",
+        "a89c7268ccd4718ba424a99fc4643c572cf692ca6eae887185ceb4e9f11d2e54",
+        "b7450b264b1b0a411390d8931b112c27905a992520fc90569dc4b920aa32bbdc",
+        "e3111a2fd4da24af15d6459ef9eacfe54106b38e27b4a21821b75c3f5d2d5baf"
+      ],
+      "source_dimensions": [
+        [
+          768,
+          512
+        ],
+        [
+          512,
+          768
+        ],
+        [
+          768,
+          512
+        ],
+        [
+          512,
+          768
+        ],
+        [
+          768,
+          512
+        ],
+        [
+          768,
+          512
+        ],
+        [
+          512,
+          768
+        ],
+        [
+          768,
+          512
+        ]
+      ],
+      "source_axes": "width,height per PNG in archive order",
+      "kind": "opaque-archive",
+      "frame_dimensions": null,
+      "dtype": "bytes",
+      "layout": "USTAR",
+      "decoded": false,
+      "transform": "Store the original PNG payloads byte for byte in fixed order with zero mtimes and owner IDs.",
+      "sha256": "82b2223fd6dadd07d657677ccfd243e109b035a717024e50258ef9795b333df4",
+      "raw_bytes": 5130240,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 5120294,
+          "encode_us": 93157.0,
+          "decode_us": 1918.0,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 5125847,
+          "encode_us": 1709.0,
+          "decode_us": 86.5,
+          "selected_mode": null
+        }
+      ]
+    }
+  ]
+}

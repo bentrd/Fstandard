@@ -1,0 +1,31 @@
+Browser codec sources and licenses
+
+fflate 0.8.3 (MIT)
+https://github.com/101arrowz/fflate
+License: licenses/fflate.txt
+
+@bokuweb/zstd-wasm 0.0.27 (MIT JavaScript wrapper, Zstandard library)
+https://github.com/bokuweb/zstd-wasm/tree/87277ab93c2861d6c265a2ff43c7e7fb14d9a8c5
+Licenses: licenses/zstd-wasm.txt and licenses/zstd.txt
+
+FrameZ native browser module
+Built from site/native/browser-codecs.c using site/native/build.py and Emscripten 4.0.12.
+C-Blosc2 3.9.0 is pinned at f272a2c99a1423e14be1d49deee1a5f60de1fea9.
+https://github.com/Blosc/c-blosc2/tree/f272a2c99a1423e14be1d49deee1a5f60de1fea9
+Its bundled dependencies include Zstandard and LZ4.
+https://github.com/facebook/zstd
+https://github.com/lz4/lz4
+Licenses: licenses/c-blosc2.txt, licenses/zstd.txt, licenses/lz4.txt,
+licenses/bitshuffle.txt, licenses/fastlz.txt and licenses/emscripten.txt.
+
+@ffmpeg/ffmpeg 0.12.15 (MIT browser wrapper)
+https://github.com/ffmpegwasm/ffmpeg.wasm/tree/main/packages/ffmpeg
+License: licenses/ffmpeg-wasm.txt
+
+@ffmpeg/core 0.12.10 (GPL-2.0-or-later single-threaded WebAssembly core)
+Upstream source and build scripts for this release:
+https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d
+This core includes FFmpeg and libx264.
+https://ffmpeg.org/download.html
+https://code.videolan.org/videolan/x264
+License: licenses/gpl-2.0.txt

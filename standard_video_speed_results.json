@@ -1,0 +1,174 @@
+{
+  "cpu": "Apple M2",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.3.19.1)",
+  "library_versions": {
+    "libzstd": "1.5.7",
+    "libavcodec": "62.11.100",
+    "libavformat": "62.3.100",
+    "libavutil": "60.8.100"
+  },
+  "settings": {
+    "frame_xor_zstd": "Fixed frame XOR and zstd level 3, five-byte envelope",
+    "ffv1": "FFV1 v3, range_tab, context 1, four slices, slice CRCs, GOP 12, one thread",
+    "x264_lossless": "libx264 QP 0, medium preset, one thread"
+  },
+  "scope": "In-process measurements with fresh codec contexts per invocation, after warm-up. Source-file I/O and process launch are excluded.",
+  "results": [
+    {
+      "dataset": "Akiyo",
+      "frame_count": 300,
+      "raw_bytes": 11404800,
+      "input_sha256": "e1efee0e95c6d27aefe2294a727768334db8466e67bf4a49cf8f5b2fb8b49108",
+      "source_url": "https://media.xiph.org/video/derf/y4m/akiyo_qcif.y4m",
+      "source_sha256": "df88d83cbf6d99f3ec41f2c1fd2e67665d2a71ff8caa08f8b6bc46bf4567ea2e",
+      "sha256": "e1efee0e95c6d27aefe2294a727768334db8466e67bf4a49cf8f5b2fb8b49108",
+      "width": 176,
+      "height": 144,
+      "fps_num": 30000,
+      "fps_den": 1001,
+      "chroma": "420",
+      "chroma_location": "unspecified",
+      "pixel_format": "yuv420p",
+      "frame_bytes": 38016,
+      "development": true,
+      "rows": [
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 2239650,
+          "encode_us": 24613.0,
+          "decode_us": 8175.0,
+          "selected_mode": null
+        },
+        {
+          "id": "ffv1",
+          "bytes": 3420378,
+          "encode_us": 238881.0,
+          "decode_us": 304464.0
+        },
+        {
+          "id": "x264_lossless",
+          "bytes": 1243602,
+          "encode_us": 259448.0,
+          "decode_us": 83224.0
+        }
+      ]
+    },
+    {
+      "dataset": "Container",
+      "frame_count": 300,
+      "raw_bytes": 11404800,
+      "input_sha256": "38a83004e1314c8decee09e937191699ff88bcd986083801118208f161cca9ea",
+      "source_url": "https://media.xiph.org/video/derf/y4m/container_qcif.y4m",
+      "source_sha256": "dcb97fbd0a93d4f95eba39854d1f10fb757cd8acf9c2c06caeafa8884fc83a4b",
+      "sha256": "38a83004e1314c8decee09e937191699ff88bcd986083801118208f161cca9ea",
+      "width": 176,
+      "height": 144,
+      "fps_num": 30000,
+      "fps_den": 1001,
+      "chroma": "420",
+      "chroma_location": "unspecified",
+      "pixel_format": "yuv420p",
+      "frame_bytes": 38016,
+      "development": false,
+      "rows": [
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 4180701,
+          "encode_us": 46227.0,
+          "decode_us": 11858.0,
+          "selected_mode": null
+        },
+        {
+          "id": "ffv1",
+          "bytes": 4805336,
+          "encode_us": 284298.0,
+          "decode_us": 356183.0
+        },
+        {
+          "id": "x264_lossless",
+          "bytes": 2593719,
+          "encode_us": 440158.0,
+          "decode_us": 171871.0
+        }
+      ]
+    },
+    {
+      "dataset": "Foreman",
+      "frame_count": 300,
+      "raw_bytes": 11404800,
+      "input_sha256": "607a744279bb916e7e03f95bb1cf3605b7218b00a94a6135563d5868ce041a7f",
+      "source_url": "https://media.xiph.org/video/derf/y4m/foreman_qcif.y4m",
+      "source_sha256": "9b37e95ae2d06b3b173d6130965f450009216084bae12b2025248814baf057af",
+      "sha256": "607a744279bb916e7e03f95bb1cf3605b7218b00a94a6135563d5868ce041a7f",
+      "width": 176,
+      "height": 144,
+      "fps_num": 30000,
+      "fps_den": 1001,
+      "chroma": "420",
+      "chroma_location": "unspecified",
+      "pixel_format": "yuv420p",
+      "frame_bytes": 38016,
+      "development": false,
+      "rows": [
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 6647970,
+          "encode_us": 53213.0,
+          "decode_us": 12310.0,
+          "selected_mode": null
+        },
+        {
+          "id": "ffv1",
+          "bytes": 5255887,
+          "encode_us": 297185.0,
+          "decode_us": 373477.0
+        },
+        {
+          "id": "x264_lossless",
+          "bytes": 3693664,
+          "encode_us": 665780.0,
+          "decode_us": 242025.0
+        }
+      ]
+    },
+    {
+      "dataset": "Coastguard",
+      "frame_count": 300,
+      "raw_bytes": 11404800,
+      "input_sha256": "c74c2404afdcdf2c133723d6d89f0a9ec37d96fe3fbba363503b41de9785040b",
+      "source_url": "https://media.xiph.org/video/derf/y4m/coastguard_qcif.y4m",
+      "source_sha256": "94b615bcb5f89edc601b0e570a599ef584e066e647647b9b5d8b70fb8ebb0146",
+      "sha256": "c74c2404afdcdf2c133723d6d89f0a9ec37d96fe3fbba363503b41de9785040b",
+      "width": 176,
+      "height": 144,
+      "fps_num": 30000,
+      "fps_den": 1001,
+      "chroma": "420",
+      "chroma_location": "unspecified",
+      "pixel_format": "yuv420p",
+      "frame_bytes": 38016,
+      "development": false,
+      "rows": [
+        {
+          "id": "frame_xor_zstd",
+          "bytes": 6705165,
+          "encode_us": 43821.0,
+          "decode_us": 13319.0,
+          "selected_mode": null
+        },
+        {
+          "id": "ffv1",
+          "bytes": 5860943,
+          "encode_us": 314049.0,
+          "decode_us": 397947.0
+        },
+        {
+          "id": "x264_lossless",
+          "bytes": 4132036,
+          "encode_us": 625904.0,
+          "decode_us": 276014.0
+        }
+      ]
+    }
+  ]
+}

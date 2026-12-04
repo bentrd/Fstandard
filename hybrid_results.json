@@ -1,0 +1,475 @@
+{
+  "cpu": "Apple M2",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.3.19.1)",
+  "levels": {
+    "gzip": 6,
+    "zstd": 3
+  },
+  "timing": "Median microseconds per operation over seven calibrated batches with reused contexts.",
+  "zstd_frame": {
+    "content_size": true,
+    "checksum": false
+  },
+  "bundle_layout_selection": "Interleaving was selected after testing the axes of Fresh fonts combined.",
+  "results": [
+    {
+      "dataset": "font8x8 held-out",
+      "split": "development",
+      "source_url": "https://github.com/dhepper/font8x8/blob/8e279d2d864e79128e96188a6b9526cfa3fbfef9/font8x8_basic.h",
+      "source_sha256": "72915fff6cbf0c8564a22af3958214bd4d8e961545a511809d90b95fc45b91ab",
+      "raw_bytes": 376,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 240,
+          "encode_us": 6.043,
+          "decode_us": 2.508,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 258,
+          "encode_us": 4.973,
+          "decode_us": 2.23,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 250,
+          "encode_us": 4.836,
+          "decode_us": 2.227,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 250,
+          "encode_us": 9.68,
+          "decode_us": 2.156,
+          "selected_mode": "grouped"
+        }
+      ]
+    },
+    {
+      "dataset": "Acorn",
+      "split": "development",
+      "source_url": "https://github.com/torvalds/linux/blob/v6.12/lib/fonts/font_acorn_8x8.c",
+      "source_sha256": "ba9ab0ffbad05fce6c4dd14fdc8379811cc4406ef93733e8af1f495575a702d2",
+      "raw_bytes": 760,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 403,
+          "encode_us": 9.766,
+          "decode_us": 2.744,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 413,
+          "encode_us": 5.914,
+          "decode_us": 3.021,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 406,
+          "encode_us": 5.539,
+          "decode_us": 2.645,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 406,
+          "encode_us": 11.383,
+          "decode_us": 2.648,
+          "selected_mode": "grouped"
+        }
+      ]
+    },
+    {
+      "dataset": "Unscii-8",
+      "split": "fresh",
+      "source_url": "https://raw.githubusercontent.com/viznut/unscii/257b4dfeb50651510fe8b9cf4f151a148a4490e4/fontfiles/unscii-8.hex",
+      "source_sha256": "0c8a0a428604a15755b8abfbd9ec5bf0e4dd36276f4b3f2fbae7dd53f0b7eeb0",
+      "raw_bytes": 760,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 405,
+          "encode_us": 9.648,
+          "decode_us": 2.936,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 426,
+          "encode_us": 6.039,
+          "decode_us": 3.051,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 424,
+          "encode_us": 5.629,
+          "decode_us": 2.654,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 424,
+          "encode_us": 11.57,
+          "decode_us": 2.658,
+          "selected_mode": "grouped"
+        }
+      ]
+    },
+    {
+      "dataset": "MSX International",
+      "split": "fresh",
+      "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/msx/charset_international.raw",
+      "source_sha256": "3c1d31e6d144773f05348952d6fa3cb1ed5d656c5b78f7a80bb0655338afee17",
+      "raw_bytes": 760,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 405,
+          "encode_us": 9.688,
+          "decode_us": 3.006,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 413,
+          "encode_us": 3.725,
+          "decode_us": 1.607,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 403,
+          "encode_us": 3.268,
+          "decode_us": 1.117,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 403,
+          "encode_us": 6.996,
+          "decode_us": 1.149,
+          "selected_mode": "grouped"
+        }
+      ]
+    },
+    {
+      "dataset": "Amstrad PCW 8x8",
+      "split": "fresh",
+      "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/cpc/pcw8x8.raw",
+      "source_sha256": "3d522ac56e67ec59ebb72e1830a690a5ebea7b1cd675d5558f9ef1cc0a120af8",
+      "raw_bytes": 760,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 446,
+          "encode_us": 9.961,
+          "decode_us": 3.205,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 464,
+          "encode_us": 6.004,
+          "decode_us": 2.922,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 459,
+          "encode_us": 5.707,
+          "decode_us": 2.615,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 459,
+          "encode_us": 12.828,
+          "decode_us": 2.703,
+          "selected_mode": "grouped"
+        }
+      ]
+    },
+    {
+      "dataset": "IBM CGA Thin",
+      "split": "fresh",
+      "source_url": "https://raw.githubusercontent.com/viler-int10h/vga-text-mode-fonts/ab3965599eb3d0de9834fa9c26942b4e4843a42b/FONTS/PC-IBM/CGA-TH.F08",
+      "source_sha256": "a554ca4a2b9e13aca61584978719704527e0d29069eb445cc7b3b46e0bbb5c90",
+      "raw_bytes": 760,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 487,
+          "encode_us": 10.453,
+          "decode_us": 3.418,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 512,
+          "encode_us": 6.031,
+          "decode_us": 2.568,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 507,
+          "encode_us": 6.02,
+          "decode_us": 2.584,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 507,
+          "encode_us": 12.633,
+          "decode_us": 2.666,
+          "selected_mode": "grouped"
+        }
+      ]
+    },
+    {
+      "dataset": "Linux Pearl 8x8",
+      "split": "fresh",
+      "source_url": "https://raw.githubusercontent.com/torvalds/linux/adc218676eef25575469234709c2d87185ca223a/lib/fonts/font_pearl_8x8.c",
+      "source_sha256": "de92e195933ea9bba7563853036569485630b590dcf8d3d25c9ee7c55b94c04f",
+      "raw_bytes": 760,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 415,
+          "encode_us": 10.508,
+          "decode_us": 3.035,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 432,
+          "encode_us": 6.07,
+          "decode_us": 3.072,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 444,
+          "encode_us": 5.781,
+          "decode_us": 2.652,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 432,
+          "encode_us": 11.609,
+          "decode_us": 3.07,
+          "selected_mode": "raw"
+        }
+      ]
+    },
+    {
+      "dataset": "Fresh fonts combined",
+      "split": "bundle",
+      "source_url": null,
+      "source_sha256": "ff513c0edab32e6faf05a9952d3c045d0205b2eb8a6b6cb888cbcac37c3b2a47",
+      "raw_bytes": 3800,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 1823,
+          "encode_us": 70.125,
+          "decode_us": 6.781,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 1887,
+          "encode_us": 13.086,
+          "decode_us": 5.91,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 2092,
+          "encode_us": 12.781,
+          "decode_us": 6.031,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 1887,
+          "encode_us": 26.078,
+          "decode_us": 5.973,
+          "selected_mode": "raw"
+        },
+        {
+          "id": "interleaved_fonts_zstd",
+          "bytes": 1652,
+          "encode_us": 12.766,
+          "decode_us": 6.086,
+          "selected_mode": null
+        }
+      ],
+      "components": [
+        {
+          "dataset": "Unscii-8",
+          "source_url": "https://raw.githubusercontent.com/viznut/unscii/257b4dfeb50651510fe8b9cf4f151a148a4490e4/fontfiles/unscii-8.hex",
+          "source_sha256": "0c8a0a428604a15755b8abfbd9ec5bf0e4dd36276f4b3f2fbae7dd53f0b7eeb0"
+        },
+        {
+          "dataset": "MSX International",
+          "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/msx/charset_international.raw",
+          "source_sha256": "3c1d31e6d144773f05348952d6fa3cb1ed5d656c5b78f7a80bb0655338afee17"
+        },
+        {
+          "dataset": "Amstrad PCW 8x8",
+          "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/cpc/pcw8x8.raw",
+          "source_sha256": "3d522ac56e67ec59ebb72e1830a690a5ebea7b1cd675d5558f9ef1cc0a120af8"
+        },
+        {
+          "dataset": "IBM CGA Thin",
+          "source_url": "https://raw.githubusercontent.com/viler-int10h/vga-text-mode-fonts/ab3965599eb3d0de9834fa9c26942b4e4843a42b/FONTS/PC-IBM/CGA-TH.F08",
+          "source_sha256": "a554ca4a2b9e13aca61584978719704527e0d29069eb445cc7b3b46e0bbb5c90"
+        },
+        {
+          "dataset": "Linux Pearl 8x8",
+          "source_url": "https://raw.githubusercontent.com/torvalds/linux/adc218676eef25575469234709c2d87185ca223a/lib/fonts/font_pearl_8x8.c",
+          "source_sha256": "de92e195933ea9bba7563853036569485630b590dcf8d3d25c9ee7c55b94c04f"
+        }
+      ]
+    },
+    {
+      "dataset": "Validation fonts combined",
+      "split": "validation_bundle",
+      "source_url": null,
+      "source_sha256": "158e8ec65d73bf646fa8ef3bcd17696cc690ea61b8b5f74f6ff983d0627561ff",
+      "raw_bytes": 3800,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 1990,
+          "encode_us": 91.062,
+          "decode_us": 7.492,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 2087,
+          "encode_us": 14.109,
+          "decode_us": 6.422,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 2181,
+          "encode_us": 13.383,
+          "decode_us": 6.043,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 2087,
+          "encode_us": 27.672,
+          "decode_us": 6.316,
+          "selected_mode": "raw"
+        },
+        {
+          "id": "interleaved_fonts_zstd",
+          "bytes": 1751,
+          "encode_us": 13.094,
+          "decode_us": 5.945,
+          "selected_mode": null
+        }
+      ],
+      "components": [
+        {
+          "dataset": "Atari 8-bit",
+          "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/a8/ATARI.FNT",
+          "source_sha256": "c5a28626740cd21b761de09fafc1ccb85ff6d2e268ac473ea59e5d8fb7a28030"
+        },
+        {
+          "dataset": "ZX Spectrum ROM",
+          "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/zx/zx82.ch8",
+          "source_sha256": "8f5b5cccab482dab596980cc401dc7f51dda00a64155510518a3397fd38a862c"
+        },
+        {
+          "dataset": "Oric normal",
+          "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/oric/normal-oric.bin",
+          "source_sha256": "fe4f4c356310cd36e3fb97143431d4d0e7a43322b27be51f5f724c5cd3cc77ab"
+        },
+        {
+          "dataset": "ZX Eurostile",
+          "source_url": "https://raw.githubusercontent.com/ivop/8x8-fonts/cecf2f406a6e5614ee084e571fbd62932c9f212c/zx/zx-origins/ZX_Eurostile.ch8",
+          "source_sha256": "ac6a0987d4fc965b7c392476a6c0f977138ff968a93768022b61eec1cd07655b"
+        },
+        {
+          "dataset": "Amstrad CPC",
+          "source_url": "https://raw.githubusercontent.com/robhagemans/basicode-interpreter/0d22a3c751854253cd04e44a65f4f0a07973349a/basicode.js",
+          "source_sha256": "8503be2b0856d210ab563aef5f366ef411c26c0324c1b984e6e4bda6df30b008"
+        }
+      ]
+    },
+    {
+      "dataset": "Seeded random bytes",
+      "split": "control",
+      "source_url": null,
+      "source_sha256": "3627cf35cf31489e3bd8ecbf7bc18b9a0ad12262a829688a5b97d08fd6f92750",
+      "raw_bytes": 8192,
+      "gzip_version": "1.2.12",
+      "zstd_version": "1.5.7",
+      "rows": [
+        {
+          "id": "gzip",
+          "bytes": 8215,
+          "encode_us": 54.438,
+          "decode_us": 0.385,
+          "selected_mode": null
+        },
+        {
+          "id": "zstd",
+          "bytes": 8202,
+          "encode_us": 4.199,
+          "decode_us": 0.166,
+          "selected_mode": null
+        },
+        {
+          "id": "row_grouped_zstd",
+          "bytes": 8203,
+          "encode_us": 4.574,
+          "decode_us": 1.372,
+          "selected_mode": null
+        },
+        {
+          "id": "adaptive_zstd",
+          "bytes": 8202,
+          "encode_us": 8.898,
+          "decode_us": 0.119,
+          "selected_mode": "raw"
+        }
+      ]
+    }
+  ]
+}
