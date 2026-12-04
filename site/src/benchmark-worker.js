@@ -1,6 +1,6 @@
 import { compress, decompress, init as initZstd } from "@bokuweb/zstd-wasm";
 import { gzipSync, gunzipSync } from "fflate";
-import { createFfmpegCodecs, releaseFfmpegCodecs, videoCodecDefinitions } from "./ffmpeg-codecs.js";
+import { createFfmpegCodecs, preparePackagedVideo, releaseFfmpegCodecs, videoCodecDefinitions } from "./ffmpeg-codecs.js";
 import { createFrameXorCodec, equalFrameBytes } from "./frame-archives.js";
 import { createNativeCodecs, nativeCodecDefinitions } from "./native-codecs.js";
 
@@ -146,7 +146,29 @@ async function initialize() {
 
 const initialized = initialize();
 
+async function prepareVideo({ preparationId, source }) {
+  if (active) {
+    self.postMessage({ type: "video_error", preparationId, message: "Another benchmark or video sample is running." });
+    return;
+  }
+  active = true;
+  try {
+    if (!(source instanceof ArrayBuffer)) throw new Error("Expected a video file as bytes.");
+    const sample = await preparePackagedVideo(new Uint8Array(source));
+    self.postMessage({ type: "video_ready", preparationId, ...sample }, [sample.source]);
+  } catch (error) {
+    self.postMessage({ type: "video_error", preparationId, message: message(error) });
+  } finally {
+    releaseFfmpegCodecs();
+    active = false;
+  }
+}
+
 self.addEventListener("message", async ({ data }) => {
+  if (data?.type === "prepare_video") {
+    await prepareVideo(data);
+    return;
+  }
   if (data?.type !== "run") return;
   const { runId, source, options = {} } = data;
   if (active) {

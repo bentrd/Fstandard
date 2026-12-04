@@ -61,6 +61,9 @@ a { color: inherit; }
   content: "";
 }
 
+.video-input { display: grid; gap: 5px; margin-top: 12px; }
+#video-status { color: var(--text); }
+
 .intro { padding-block: 38px 28px; }
 
 h1, h2, p { margin: 0; }
@@ -330,6 +333,8 @@ h2 {
   background: #ebecef;
 }
 
+.input-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .77rem; }
+
 .sort-options label { position: relative; min-width: 0; cursor: pointer; }
 .sort-options input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
@@ -345,6 +350,7 @@ h2 {
 }
 
 .sort-options label:hover span { color: var(--text); }
+.sort-options label:has(input:disabled) { cursor: default; }
 .sort-options input:checked + span {
   background: var(--panel);
   box-shadow: 0 1px 3px #1d1d1f24;

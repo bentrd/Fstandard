@@ -8,6 +8,10 @@ const ui = {
   drop: byId("drop-zone"),
   dropTitle: byId("drop-title"),
   dropHint: byId("drop-hint"),
+  videoInput: byId("video-input"),
+  inputMode: byId("input-mode"),
+  videoStatus: byId("video-status"),
+  frameSettings: byId("frame-settings"),
   frameCount: byId("frame-count"),
   width: byId("frame-width"),
   height: byId("frame-height"),
@@ -41,10 +45,15 @@ const integer = new Intl.NumberFormat("en-US");
 const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const oneDecimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const mib = 1024 ** 2;
+const maxVideoFileBytes = 256 * mib;
 
 let worker = null;
 let methodsReady = false;
 let file = null;
+let sourceFile = null;
+let videoSample = null;
+let videoRequest = null;
+let preparationNumber = 0;
 let benchmark = null;
 let activeRun = null;
 let runNumber = 0;
@@ -111,7 +120,8 @@ function requirement(method, input) {
 
 function syncControls() {
   const input = settings();
-  const locked = activeRun !== null;
+  const locked = activeRun !== null || videoRequest !== null;
+  const sampled = videoSample !== null && file === videoSample.file;
   const fields = [ui.frameCount, ui.width, ui.height];
   let anyApplicable = false;
   let anySelected = false;
@@ -120,8 +130,10 @@ function syncControls() {
   ui.drop.disabled = locked;
   ui.file.disabled = locked;
   ui.loadBenchmark.disabled = locked;
+  ui.inputMode.disabled = activeRun !== null;
+  ui.frameSettings.hidden = sampled || videoRequest !== null;
   for (const field of fields) {
-    field.disabled = locked;
+    field.disabled = locked || sampled;
     field.setAttribute("aria-invalid", String(input.issue?.field === field));
   }
   setMessage(ui.inputError, input.issue?.message ?? "");
@@ -212,15 +224,80 @@ function loadBenchmark() {
   renderResults();
 }
 
-function selectFile(nextFile) {
-  if (!nextFile || activeRun) return;
+function useInput(nextFile, video = null) {
   file = nextFile;
+  ui.frameCount.value = video?.frameCount ?? "";
+  ui.width.value = video?.width ?? "";
+  ui.height.value = video?.height ?? "";
   showBrowserResults();
   resetResults();
-  ui.dropTitle.textContent = file.name;
-  ui.dropHint.textContent = `${bytes(file.size)} · Choose another file`;
   ui.emptyHint.textContent = "Run the benchmark to compare the selected algorithms.";
   syncControls();
+}
+
+function showVideoSample() {
+  useInput(videoSample.file, videoSample);
+  const { frameCount, width, height } = videoSample;
+  setMessage(ui.videoStatus, `First ${integer.format(frameCount)} frames · ${width} × ${height} YUV420p`);
+}
+
+function videoFailed(message) {
+  videoRequest = null;
+  ui.inputMode.querySelector('[value="original"]').checked = true;
+  useInput(sourceFile);
+  setMessage(ui.videoStatus, `${message} You can compare the original file bytes.`);
+}
+
+async function chooseInput() {
+  if (ui.inputMode.querySelector(":checked").value === "original") {
+    if (videoRequest) {
+      videoRequest = null;
+      worker?.terminate();
+      startWorker();
+    }
+    setMessage(ui.videoStatus, "");
+    useInput(sourceFile);
+    return;
+  }
+  if (videoSample) {
+    showVideoSample();
+    return;
+  }
+  if (sourceFile.size > maxVideoFileBytes) {
+    videoFailed("Video sampling accepts files up to 256 MiB.");
+    return;
+  }
+
+  const currentWorker = worker;
+  if (!currentWorker) {
+    videoFailed("The video worker is unavailable.");
+    return;
+  }
+  const request = { id: ++preparationNumber };
+  videoRequest = request;
+  setMessage(ui.videoStatus, "Decoding a video sample…");
+  syncControls();
+  try {
+    const source = await sourceFile.arrayBuffer();
+    if (videoRequest !== request || worker !== currentWorker) return;
+    currentWorker.postMessage({ type: "prepare_video", preparationId: request.id, source }, [source]);
+  } catch (error) {
+    if (videoRequest === request) videoFailed(`Could not read the video. ${error.message}`);
+  }
+}
+
+function selectFile(nextFile) {
+  if (!nextFile || activeRun || videoRequest) return;
+  sourceFile = nextFile;
+  videoSample = null;
+  ui.dropTitle.textContent = nextFile.name;
+  ui.dropHint.textContent = `${bytes(nextFile.size)} · Choose another file`;
+  setMessage(ui.videoStatus, "");
+  const video = nextFile.type.startsWith("video/") || /\.(mp4|mov|m4v|webm|mkv|avi|3gp|3g2|ts|m2ts|mts|ogv)$/i.test(nextFile.name);
+  ui.videoInput.hidden = !video;
+  ui.inputMode.querySelector(video ? '[value="frames"]' : '[value="original"]').checked = true;
+  useInput(nextFile);
+  if (video) chooseInput();
 }
 
 function addError(message) {
@@ -334,6 +411,19 @@ function startWorker() {
 
   currentWorker.addEventListener("message", ({ data }) => {
     if (worker !== currentWorker) return;
+    if (data.type === "video_ready" || data.type === "video_error") {
+      if (videoRequest?.id !== data.preparationId) return;
+      if (data.type === "video_error" || data.frameCount < 2) {
+        videoFailed(data.message ?? "A frame comparison needs at least two decoded frames.");
+        return;
+      }
+      videoRequest = null;
+      const { source, width, height, frameCount } = data;
+      const name = sourceFile.name.replace(/\.[^.]+$/, "");
+      videoSample = { file: new File([source], `${name}.yuv`), width, height, frameCount };
+      showVideoSample();
+      return;
+    }
     if (data.type === "ready") {
       methodsReady = true;
       buildMethods(data.algorithms);
@@ -381,6 +471,7 @@ function startWorker() {
     currentWorker.terminate();
     worker = null;
     methodsReady = false;
+    if (videoRequest) videoFailed("The video worker stopped while decoding the sample.");
     const interrupted = activeRun !== null;
     activeRun = null;
     addError(event.message || "The benchmark worker stopped unexpectedly.");
@@ -437,6 +528,7 @@ ui.file.addEventListener("change", () => {
   selectFile(ui.file.files?.[0]);
   ui.file.value = "";
 });
+ui.inputMode.addEventListener("change", chooseInput);
 
 function fileDrag(event) {
   return Array.from(event.dataTransfer?.types ?? []).includes("Files");
@@ -444,7 +536,7 @@ function fileDrag(event) {
 
 ui.drop.addEventListener("dragover", (event) => {
   if (!fileDrag(event)) return;
-  ui.drop.dataset.active = String(!activeRun);
+  ui.drop.dataset.active = String(!activeRun && !videoRequest);
 });
 ui.drop.addEventListener("dragleave", (event) => {
   if (!(event.relatedTarget instanceof Node) || !ui.drop.contains(event.relatedTarget)) {
@@ -461,7 +553,7 @@ window.addEventListener("drop", (event) => {
   event.preventDefault();
   ui.drop.dataset.active = "false";
   const dropped = event.dataTransfer.files;
-  if (!activeRun && dropped.length > 1) {
+  if (!activeRun && !videoRequest && dropped.length > 1) {
     addError("Choose or drop one file at a time.");
   } else {
     selectFile(dropped[0]);

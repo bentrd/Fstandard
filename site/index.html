@@ -31,6 +31,15 @@
                 <span class="drop-arrow" aria-hidden="true">↗</span>
               </button>
               <p id="file-privacy" class="privacy">Files stay on this device</p>
+              <div id="video-input" class="video-input" hidden>
+                <fieldset id="input-mode" class="sort-options input-mode" aria-describedby="video-help">
+                  <legend class="sr-only">Benchmark input</legend>
+                  <label><input type="radio" name="input-mode" value="frames"><span>Video frames</span></label>
+                  <label><input type="radio" name="input-mode" value="original" checked><span>Original file</span></label>
+                </fieldset>
+                <p id="video-help" class="field-help">Compare decoded YUV420p pixels or the original file bytes.</p>
+                <p id="video-status" class="field-help" role="status" aria-live="polite" hidden></p>
+              </div>
               <button id="load-benchmark" class="text-button load-benchmark" type="button">Load benchmark</button>
 
               <details id="frame-settings" class="frame-settings">

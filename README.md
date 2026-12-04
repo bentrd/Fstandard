@@ -51,7 +51,9 @@ The sensitivity option runs the Blosc2 chunk-length sweep. Compare the output wi
 
 The demo compresses local files in a browser worker and verifies the decoded output before offering a download. **Load benchmark** opens the current Fstandard comparison on the Xiph QCIF clips. Rank either set of results by packed size, encode time, or decode time. [Open the demo](https://bentrd.github.io/Fstandard/) · [Demo source](site/)
 
-Gzip, zstd, and Fstandard can test any file. Enter a frame count to enable Fstandard's XOR mode, C-Blosc2 Delta + zstd, and previous-frame zstd prefixes. To run FFV1 and lossless x264, use an unpackaged `yuv420p` file and enter its even width and height in pixels. The browser uses its own JavaScript and WebAssembly engines. Its timings describe that browser run, separately from the native table above. [Browser dependencies and licenses](site/public/third-party.txt)
+Choose a supported video such as H.264 MP4 or VP9 WebM to benchmark the first decoded YUV420p frames. The demo samples up to 60 frames at even coded dimensions within a 32 MiB decoded budget, from files up to 256 MiB. All codecs get the same raw pixels, and the benchmark times start after extraction. **Original file** compares the complete uploaded file bytes, including audio and container data, and is also available for codecs such as AV1. Downloads from **Video frames** restore the sampled pixels.
+
+Gzip, zstd, and Fstandard can test any original file. For your own bundle of equal-sized raw records, enter the frame count to enable Fstandard's XOR mode, C-Blosc2 Delta + zstd, and previous-frame zstd prefixes. Enter the even pixel dimensions for unpackaged `yuv420p` frames to enable FFV1 and lossless x264. The browser uses its own JavaScript and WebAssembly engines. Its timings describe that browser run. [Browser dependencies and licenses](site/public/third-party.txt)
 
 ```sh
 cd site
