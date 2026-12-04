@@ -56,6 +56,7 @@ typedef struct {
     unsigned char *primary;
     unsigned char *alternate;
     size_t frame_capacity;
+    bool fresh_baselines;
     bool fresh_zstd_contexts;
     z_stream gzip_encoder;
     z_stream gzip_decoder;
@@ -112,26 +113,43 @@ static void read_source(Benchmark *bench, const char *path)
         fail("could not read input file");
 }
 
+static void init_gzip_encoder(z_stream *stream)
+{
+    if (deflateInit2(stream, GZIP_LEVEL, Z_DEFLATED,
+                     MAX_WBITS + 16, 8, Z_DEFAULT_STRATEGY) != Z_OK)
+        fail("could not initialize gzip encoder");
+}
+
+static void init_gzip_decoder(z_stream *stream)
+{
+    if (inflateInit2(stream, MAX_WBITS + 16) != Z_OK)
+        fail("could not initialize gzip decoder");
+}
+
 static void init(Benchmark *bench, const char *path)
 {
     read_source(bench, path);
-    if (deflateInit2(&bench->gzip_encoder, GZIP_LEVEL, Z_DEFLATED,
-                     MAX_WBITS + 16, 8, Z_DEFAULT_STRATEGY) != Z_OK
-        || inflateInit2(&bench->gzip_decoder, MAX_WBITS + 16) != Z_OK)
-        fail("could not initialize zlib");
+    z_stream bound_stream = {0};
+    z_stream *encoder = bench->fresh_baselines ? &bound_stream : &bench->gzip_encoder;
+    init_gzip_encoder(encoder);
+    size_t gzip_bound = deflateBound(encoder, (uLong)bench->source_size);
+    if (bench->fresh_baselines)
+        deflateEnd(encoder);
+    else
+        init_gzip_decoder(&bench->gzip_decoder);
 
-    size_t gzip_bound = deflateBound(&bench->gzip_encoder, (uLong)bench->source_size);
+    bool frame_transforms = bench->frames != 0 && !bench->fresh_baselines;
     size_t zstd_bound = ZSTD_compressBound(bench->source_size);
     if (gzip_bound > UINT_MAX || ZSTD_isError(zstd_bound))
         fail("compression buffer exceeds supported size");
-    if (bench->frames != 0)
+    if (frame_transforms)
         zstd_bound += TRANSFORM_HEADER_BYTES;
     bench->frame_capacity = gzip_bound > zstd_bound ? gzip_bound : zstd_bound;
     if (bench->frame_capacity > UINT_MAX)
         fail("frame exceeds the benchmark's zlib buffer limit");
     bench->primary = allocate(bench->frame_capacity);
     bench->decoded = allocate(bench->source_size + 1);
-    if (bench->frames != 0) {
+    if (frame_transforms) {
         bench->alternate = allocate(bench->frame_capacity);
         bench->transformed = allocate(bench->source_size + 1);
     }
@@ -146,8 +164,10 @@ static void init(Benchmark *bench, const char *path)
 
 static void release(Benchmark *bench)
 {
-    deflateEnd(&bench->gzip_encoder);
-    inflateEnd(&bench->gzip_decoder);
+    if (!bench->fresh_baselines) {
+        deflateEnd(&bench->gzip_encoder);
+        inflateEnd(&bench->gzip_decoder);
+    }
     ZSTD_freeCCtx(bench->zstd_encoder);
     ZSTD_freeDCtx(bench->zstd_decoder);
     free(bench->source);
@@ -213,30 +233,48 @@ static void restore_frame_xor(unsigned char *restrict source,
 
 static Frame encode_gzip(Benchmark *bench)
 {
+    z_stream fresh;
     z_stream *stream = &bench->gzip_encoder;
-    if (deflateReset(stream) != Z_OK)
+    if (bench->fresh_baselines) {
+        fresh = (z_stream){0};
+        stream = &fresh;
+        init_gzip_encoder(stream);
+    } else if (deflateReset(stream) != Z_OK) {
         fail("could not reset gzip encoder");
+    }
     stream->next_in = bench->source;
     stream->avail_in = (uInt)bench->source_size;
     stream->next_out = bench->primary;
     stream->avail_out = (uInt)bench->frame_capacity;
     if (deflate(stream, Z_FINISH) != Z_STREAM_END)
         fail("gzip encoding failed");
-    return (Frame){bench->primary, (size_t)stream->total_out, RAW_LAYOUT};
+    size_t size = (size_t)stream->total_out;
+    if (bench->fresh_baselines)
+        deflateEnd(stream);
+    return (Frame){bench->primary, size, RAW_LAYOUT};
 }
 
 static size_t decode_gzip(Benchmark *bench, Frame frame)
 {
+    z_stream fresh;
     z_stream *stream = &bench->gzip_decoder;
-    if (inflateReset(stream) != Z_OK)
+    if (bench->fresh_baselines) {
+        fresh = (z_stream){0};
+        stream = &fresh;
+        init_gzip_decoder(stream);
+    } else if (inflateReset(stream) != Z_OK) {
         fail("could not reset gzip decoder");
+    }
     stream->next_in = frame.data;
     stream->avail_in = (uInt)frame.size;
     stream->next_out = bench->decoded;
     stream->avail_out = (uInt)(bench->source_size + 1);
     if (inflate(stream, Z_FINISH) != Z_STREAM_END || stream->avail_in != 0)
         fail("gzip decoding failed");
-    return (size_t)stream->total_out;
+    size_t size = (size_t)stream->total_out;
+    if (bench->fresh_baselines)
+        inflateEnd(stream);
+    return size;
 }
 
 static Frame encode_zstd(Benchmark *bench, unsigned char *output, FrameLayout layout)
@@ -393,9 +431,14 @@ static double median_us(Benchmark *bench, Method method, Frame *frame, bool enco
 int main(int argc, char **argv)
 {
     bool comparison = argc == 4 && strcmp(argv[3], "--fresh-fixed-xor") == 0;
-    if (argc != 3 && !comparison)
-        fail("usage: hybrid_images INPUT_PATH FRAME_COUNT [--fresh-fixed-xor]");
-    Benchmark bench = {.frames = parse_frame_count(argv[2]), .fresh_zstd_contexts = comparison};
+    bool baselines = argc == 4 && strcmp(argv[3], "--fresh-baselines") == 0;
+    if (argc != 3 && !comparison && !baselines)
+        fail("usage: hybrid_images INPUT_PATH FRAME_COUNT [--fresh-fixed-xor | --fresh-baselines]");
+    Benchmark bench = {
+        .frames = parse_frame_count(argv[2]),
+        .fresh_baselines = baselines,
+        .fresh_zstd_contexts = comparison || baselines,
+    };
     if (comparison && bench.frames == 0)
         fail("--fresh-fixed-xor requires at least two frames");
     init(&bench, argv[1]);
@@ -405,7 +448,7 @@ int main(int argc, char **argv)
     };
     static const char *modes[] = {"\"raw\"", "\"interleaved\"", "\"frame_xor\""};
     Method first = comparison ? FRAME_XOR_ZSTD : GZIP;
-    Method last = comparison ? FRAME_XOR_ZSTD : (bench.frames == 0 ? ZSTD : ADAPTIVE_ZSTD);
+    Method last = comparison ? FRAME_XOR_ZSTD : (baselines || bench.frames == 0 ? ZSTD : ADAPTIVE_ZSTD);
     printf("{\"raw_bytes\":%zu,\"gzip_version\":\"%s\",\"zstd_version\":\"%s\",\"rows\":[\n",
            bench.source_size, zlibVersion(), ZSTD_versionString());
     for (Method method = first; method <= last; ++method) {

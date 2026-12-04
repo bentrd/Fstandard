@@ -1,21 +1,18 @@
-const { delta_video, standard_video_speed, standard_compression } = __RECORDED_BENCHMARKS__;
+const report = __FSTANDARD_VIDEO_RESULTS__;
 
 const labels = {
   xor_per_frame_zstd: "Fstandard (per-frame XOR + zstd)",
-  frame_xor_zstd: "Single-stream XOR + zstd",
-  blosc2_delta_zstd: "C-Blosc2 Delta + zstd (16-frame chunks)",
+  blosc2_delta_zstd: `C-Blosc2 Delta + zstd (${report.blosc_chunk_frames}-frame chunks)`,
   zstd_prefix: "Previous-frame zstd prefix",
   ffv1: "FFV1",
   x264_lossless: "Lossless x264",
   gzip: "gzip",
   zstd: "Zstandard",
-  interleaved_zstd: "Interleaved + zstd",
-  adaptive_zstd: "Adaptive transform + zstd",
 };
 
-const heldOut = delta_video.results.filter((clip) => !clip.development);
+const heldOut = report.results.filter((clip) => !clip.development);
 const total = {
-  dataset: "Held-out total (3 clips)",
+  dataset: `Held-out total (${heldOut.length} clips)`,
   raw_bytes: heldOut.reduce((sum, clip) => sum + clip.raw_bytes, 0),
   frame_count: heldOut.reduce((sum, clip) => sum + clip.frame_count, 0),
   width: heldOut[0].width,
@@ -31,38 +28,23 @@ const total = {
   }),
 };
 
-function suite(label, file, report, datasets, methodology) {
-  return {
-    label,
-    presets: datasets.map((dataset) => ({
-      name: dataset.development ? `${dataset.dataset} (tuning clip)` : dataset.dataset,
-      rawBytes: dataset.raw_bytes,
-      frames: dataset.frame_count,
-      width: dataset.width,
-      height: dataset.height,
-      cpu: report.cpu,
-      methodology,
-      source: `https://github.com/bentrd/Fstandard/blob/main/benchmarks/${file}_results.json`,
-      rows: [...dataset.rows, ...Object.entries(dataset.video_reference_bytes ?? {})
-        .map(([id, bytes]) => ({ id, bytes }))].map((row) => ({
-        id: row.id,
-        label: labels[row.id] ?? row.id,
-        packedBytes: row.bytes,
-        encodeMs: row.encode_us / 1000,
-        decodeMs: row.decode_us / 1000,
-        verified: true,
-      })),
-    })),
-  };
-}
+const tuning = report.results.filter((clip) => clip.development);
 
-export const benchmarkSuites = [
-  suite("Xiph QCIF · Fstandard default", "delta_video", delta_video, [total, ...heldOut, ...delta_video.results.filter((clip) => clip.development)],
-    `First recorded run. ${delta_video.timing}`),
-  suite("Xiph QCIF · FFV1 and x264", "standard_video_speed", standard_video_speed, standard_video_speed.results,
-    `This run used the earlier single-stream XOR. ${standard_video_speed.scope}`),
-  suite("Xiph QCIF · gzip and zstd", "standard_compression", standard_compression, standard_compression.xiph_video.results,
-    standard_compression.notes.timing),
-  suite("Canterbury Corpus", "standard_compression", standard_compression, standard_compression.canterbury.results,
-    "Native medians with warmed, reused contexts. Fstandard uses stock Zstandard for these inputs."),
-];
+export const recordedBenchmarks = [total, ...heldOut, ...tuning].map((dataset) => ({
+  name: dataset.development ? `${dataset.dataset} (tuning clip)` : dataset.dataset,
+  rawBytes: dataset.raw_bytes,
+  frames: dataset.frame_count,
+  width: dataset.width,
+  height: dataset.height,
+  cpu: report.cpu,
+  methodology: report.timing,
+  source: "https://github.com/bentrd/Fstandard/blob/main/benchmarks/fstandard_video_results.json",
+  rows: dataset.rows.map((row) => ({
+    id: row.id,
+    label: labels[row.id] ?? row.id,
+    packedBytes: row.bytes,
+    encodeMs: row.encode_us / 1000,
+    decodeMs: row.decode_us / 1000,
+    verified: true,
+  })),
+}));

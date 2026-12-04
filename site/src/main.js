@@ -1,5 +1,5 @@
 import "./style.css";
-import { benchmarkSuites } from "./recorded-benchmarks.js";
+import { recordedBenchmarks } from "./recorded-benchmarks.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = {
@@ -52,7 +52,6 @@ let workerWarnings = [];
 const methods = new Map();
 const preferences = new Map();
 const results = new Map();
-const presets = benchmarkSuites.flatMap((suite) => suite.presets);
 
 function node(tag, className, value) {
   const element = document.createElement(tag);
@@ -199,7 +198,7 @@ function showBrowserResults() {
 }
 
 function loadBenchmark() {
-  benchmark = presets[Number(ui.benchmarkPreset.value)];
+  benchmark = recordedBenchmarks[Number(ui.benchmarkPreset.value)];
   resetResults();
   ui.savedBenchmark.hidden = false;
   ui.resultsHelp.textContent = `Recorded native results · ${benchmark.cpu}`;
@@ -483,16 +482,11 @@ ui.selectMethods.addEventListener("click", () => {
   syncControls();
 });
 ui.sort.addEventListener("change", renderResults);
-for (const suite of benchmarkSuites) {
-  const group = node("optgroup");
-  group.label = suite.label;
-  for (const preset of suite.presets) {
-    const option = node("option", "", preset.name);
-    option.value = String(presets.indexOf(preset));
-    group.append(option);
-  }
-  ui.benchmarkPreset.append(group);
-}
+recordedBenchmarks.forEach((preset, index) => {
+  const option = node("option", "", preset.name);
+  option.value = String(index);
+  ui.benchmarkPreset.append(option);
+});
 ui.loadBenchmark.addEventListener("click", () => {
   loadBenchmark();
   ui.benchmarkPreset.focus();

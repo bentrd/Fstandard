@@ -21,34 +21,35 @@ A `.zxr` archive begins with `ZXR1` and a little-endian 32-bit frame count. Each
 
 ## Benchmarks
 
-The table totals the three held-out 300-frame Xiph QCIF clips, Container, Foreman, and Coastguard. Akiyo was used to select the C-Blosc2 chunk length before evaluating the other clips. All methods recovered identical YUV420p bytes. Output sizes include all archive framing. The timing ranges span two native, single-threaded runs on an Apple M2, with codec setup included and file I/O and process launch outside the timers. [Xiph test media](https://media.xiph.org/video/derf/)
+The table totals the three held-out 300-frame Xiph QCIF clips, Container, Foreman, and Coastguard. Akiyo was used to select the C-Blosc2 chunk length. All seven methods recovered identical YUV420p bytes. Timings sum each clip’s single-threaded median on an Apple M2, including codec setup and excluding disk I/O and process launch. Packed sizes include framing. For each clip, the Fstandard timing harness uses the production codec and its archive matches the CLI's output byte for byte. [Xiph test media](https://media.xiph.org/video/derf/) · [Recorded results](benchmarks/fstandard_video_results.json)
 
 | Method | Total packed bytes | Encode | Decode |
 |---|---:|---:|---:|
-| **Fstandard default, per-frame XOR + zstd** | **17,256,675** | 107–109 ms | 38–39 ms |
-| Single-stream XOR + zstd | 17,533,836 | 139–142 ms | 36–39 ms |
-| C-Blosc2 Delta + zstd, 16-frame chunks | 21,624,652 | **94.7–94.8 ms** | 41.8–41.9 ms |
-| Zstd with the previous frame as a reference prefix | 24,726,424 | 121–125 ms | 38–40 ms |
+| **Fstandard, per-frame XOR + zstd** | **17,256,675** | 110.6 ms | 43.1 ms |
+| gzip level 6 | 23,420,588 | 1,259.4 ms | 69.0 ms |
+| Zstandard level 3 | 22,877,304 | 151.2 ms | 43.1 ms |
+| C-Blosc2 Delta + zstd, 16-frame chunks | 21,624,652 | **95.1 ms** | 42.3 ms |
+| Previous-frame zstd prefix | 24,726,424 | 121.2 ms | **38.1 ms** |
+| FFV1 v3 | 15,922,166 | 903.0 ms | 1,139.3 ms |
+| Lossless x264, QP 0 | **10,419,419** | 1,732.2 ms | 674.3 ms |
 
-Fstandard used **20.2% fewer bytes than the selected Blosc2 configuration**. Blosc2 encoded **about 12–13% faster**, and Fstandard decoded **about 8–9% faster** in these two runs. A separate sensitivity sweep gave Blosc2 the smallest result per test clip across seven chunk lengths. That reduced Fstandard's size lead to **7.5%**. Each Blosc2 chunk can be decoded independently. C-Blosc2 3.9.0 used its Delta filter with one frame per block and `clevel=2`, which maps to zstd level 3. [C-Blosc2 implementation](https://github.com/Blosc/c-blosc2/blob/v3.9.0/blosc/blosc2.c)
+Fstandard used **24.6% fewer bytes than stock zstd** and took **26.8% less time to encode**. Their decode times were within 0.1 ms in total. Blosc2 encoded fastest, while the prefix method decoded fastest. Fstandard’s 20.2% size lead over the fixed Blosc2 configuration falls to 7.5% when Blosc2 gets the best of seven chunk lengths on each held-out clip. Each Blosc2 chunk can be decoded independently. [C-Blosc2 implementation](https://github.com/Blosc/c-blosc2/blob/v3.9.0/blosc/blosc2.c)
 
-Resetting zstd at each residual used **1.6% fewer bytes** and reduced encode time by **about 23%** compared with our earlier single-stream XOR. Decode times for the two layouts overlapped across runs. [Results with every clip and tuning run](benchmarks/delta_video_results.json)
-
-Adjacent-frame XOR and reversible data filters have prior implementations. Fstandard measures this framing against nearby methods. The [benchmark directory](benchmarks/) also contains results for [raw images](benchmarks/hybrid_image_results.json), [fonts](benchmarks/hybrid_results.json), and [standard byte and video corpora](benchmarks/standard_compression_results.json), along with the original [model-counting experiments](benchmarks/m3_benchmark.py). The [FFV1 and x264 speed comparison](benchmarks/standard_video_speed_results.json) used the earlier single-stream XOR version.
+FFV1 and x264 produced smaller totals than Fstandard. Lossless x264 had the smallest output, at **39.6% fewer bytes than Fstandard**, and took about 15.7 times as long to encode on these clips.
 
 ### Reproduce the comparison
 
-The runner fetches hash-pinned Xiph inputs and a pinned C-Blosc2 release. It builds the native executables in a temporary directory. In addition to the CLI prerequisites, it uses `liblz4`, `curl`, `tar`, and Python 3.10 or later. A local CMake is used when available. The runner otherwise stages a pinned CMake in its temporary build directory.
+The runner fetches hash-pinned Xiph inputs and a pinned C-Blosc2 release. It builds the native executables in a temporary directory. In addition to the CLI prerequisites, it uses `liblz4`, `zlib`, FFmpeg development libraries (`libavcodec`, `libavformat`, `libavutil`) with libx264 support, `curl`, `tar`, and Python 3.10 or later. A local CMake is used when available. The runner otherwise stages a pinned CMake in its temporary build directory.
 
 ```sh
-python3 -B benchmarks/delta_video_bench.py --sensitivity > delta_video_reproduced.json
+python3 -B benchmarks/delta_video_bench.py --sensitivity > fstandard_video_reproduced.json
 ```
 
-The sensitivity option runs the Blosc2 chunk-length sweep. Compare the output with the [recorded results](benchmarks/delta_video_results.json). File sizes are deterministic with the recorded library versions. Timings depend on the machine and run conditions.
+The sensitivity option runs the Blosc2 chunk-length sweep. Compare the output with the [recorded results](benchmarks/fstandard_video_results.json). File sizes are deterministic with the recorded library versions. Timings depend on the machine and run conditions.
 
 ## Browser benchmark
 
-The demo compresses local files in a browser worker and verifies the decoded output before offering a download. **Load benchmark** opens recorded native measurements for the Xiph QCIF clips and Canterbury Corpus. Rank either set of results by packed size, encode time, or decode time. [Open the demo](https://bentrd.github.io/Fstandard/) · [Demo source](site/)
+The demo compresses local files in a browser worker and verifies the decoded output before offering a download. **Load benchmark** opens the current Fstandard comparison on the Xiph QCIF clips. Rank either set of results by packed size, encode time, or decode time. [Open the demo](https://bentrd.github.io/Fstandard/) · [Demo source](site/)
 
 Gzip, zstd, and Fstandard can test any file. Enter a frame count to enable Fstandard's XOR mode, C-Blosc2 Delta + zstd, and previous-frame zstd prefixes. To run FFV1 and lossless x264, use an unpackaged `yuv420p` file and enter its even width and height in pixels. The browser uses its own JavaScript and WebAssembly engines. Its timings describe that browser run, separately from the native table above. [Browser dependencies and licenses](site/public/third-party.txt)
 

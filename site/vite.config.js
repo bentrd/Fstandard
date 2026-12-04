@@ -4,13 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const source = process.env.FSTANDARD_SITE_SOURCE ?? fileURLToPath(new URL('.', import.meta.url));
-const reports = Object.fromEntries(['delta_video', 'standard_video_speed', 'standard_compression'].map((name) => [
-  name, JSON.parse(readFileSync(resolve(source, '..', 'benchmarks', `${name}_results.json`), 'utf8')),
-]));
+const report = JSON.parse(readFileSync(resolve(source, '..', 'benchmarks', 'fstandard_video_results.json'), 'utf8'));
 
 export default defineConfig({
   base: './',
-  define: { __RECORDED_BENCHMARKS__: JSON.stringify(reports) },
+  define: { __FSTANDARD_VIDEO_RESULTS__: JSON.stringify(report) },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@bokuweb/zstd-wasm', '@ffmpeg/ffmpeg'] },
 });
